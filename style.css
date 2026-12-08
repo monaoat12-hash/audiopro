@@ -277,3 +277,30 @@ canvas#trim-canvas { display: block; width: 100%; height: 100%; cursor: ew-resiz
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+.seo-list { margin: 8px 0 12px; padding-right: 18px; color: var(--text-muted); font-size: 0.86rem; }
+.seo-list li { margin-bottom: 5px; }
+.faq-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.faq-item { background: var(--bg-sub); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.faq-item h3 { margin: 0 0 5px; font-size: 0.92rem; color: var(--accent); font-weight: 700; }
+.faq-item p { margin: 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.7; }
+
+.lang-switch { display: flex; gap: 5px; flex-wrap: wrap; }
+.lang-pill {
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text-muted);
+  background: var(--bg-btn);
+  border: 1px solid var(--border);
+}
+.lang-pill.active, .lang-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+.footer-legal { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.footer-legal a { color: var(--text-muted); text-decoration: none; font-size: 0.8rem; }
+.footer-legal a:hover { color: var(--accent); }

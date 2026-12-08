@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertir FLAC a OGG online gratis | Conversor de Audio Pro</title>
+  <meta name="description" content="Convierte archivos FLAC a OGG online gratis en alta calidad con recorte preciso y ajuste de volumen." />
+  <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/es/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="fr" href="https://audiopro.monaoat-12.workers.dev/fr/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/flac-to-ogg.html" />
+  <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/flac-to-ogg.html" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Se pierde calidad al convertir FLAC a OGG?", "acceptedAnswer": {"@type": "Answer", "text": "Eligiendo 192 kbps o 320 kbps obtendrás un audio OGG nítido y con excelente fidelidad."}}, {"@type": "Question", "name": "¿Es seguro convertir FLAC a OGG aquí?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, todo se procesa localmente en tu dispositivo sin subir archivos a servidores externos."}}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+</head>
+<body data-default-fmt="ogg" data-default-gain="100" data-default-speed="1.0">
+  <nav class="navbar">
+    <a class="logo" href="/es/index.html">
+      <span class="logo-badge">PRO</span>
+      <span>Conversor de Audio Pro</span>
+    </a>
+    <div class="lang-switch">
+      <a class="lang-pill" href="/flac-to-ogg.html">عربي</a><a class="lang-pill" href="/en/flac-to-ogg.html">EN</a><a class="lang-pill" href="/fr/flac-to-ogg.html">FR</a><a class="lang-pill" href="/de/flac-to-ogg.html">DE</a><a class="lang-pill active" href="/es/flac-to-ogg.html">ES</a>
+    </div>
+  </nav>
+
+  <!-- AdSense Top Slot -->
+
+  <main class="container">
+    <header class="header">
+      <h1>Convertir FLAC a OGG online</h1>
+      <p>Conversión rápida y privada de FLAC a OGG directamente en tu navegador</p>
+    </header>
+
+    <section class="body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
+        <div style="font-weight:700;margin-bottom:4px;">Haz clic para elegir un archivo de audio o video (o arrástralo aquí)</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">Soporta: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
+      </div>
+
+      <div id="player-card" class="card-box">
+        <div class="meta-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="meta-name" class="badge">audio.mp3</span>
+            <span id="meta-dur" class="badge">0.0s</span>
+          </div>
+          <button type="button" id="btn-clear" class="clear-btn">Quitar</button>
+        </div>
+        <div class="trim-wrap"><canvas id="trim-canvas" width="720" height="76"></canvas></div>
+        <div class="trim-info"><span id="lbl-start">00:00.0</span><span id="lbl-dur">0.0s</span><span id="lbl-end">00:00.0</span></div>
+        <button type="button" id="btn-play" class="play-btn">▶ Reproducir selección</button>
+        <audio id="audio-el" style="display:none;"></audio>
+        <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
+      </div>
+
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Elige el formato de salida:</div>
+        <div class="format-grid" id="format-grid">
+          <button type="button" class="format-btn" data-fmt="mp3">MP3</button>
+          <button type="button" class="format-btn" data-fmt="wav">WAV</button>
+          <button type="button" class="format-btn" data-fmt="m4a">M4A</button>
+          <button type="button" class="format-btn" data-fmt="aac">AAC</button>
+          <button type="button" class="format-btn" data-fmt="ogg">OGG</button>
+          <button type="button" class="format-btn" data-fmt="flac">FLAC</button>
+          <button type="button" class="format-btn" data-fmt="webm">WEBM</button>
+          <button type="button" class="format-btn" data-fmt="wma">WMA</button>
+          <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
+          <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+          <button type="button" class="format-btn" data-fmt="mp2">MP2</button>
+          <button type="button" class="format-btn" data-fmt="caf">CAF</button>
+          <button type="button" class="format-btn" data-fmt="opus">OPUS</button>
+          <button type="button" class="format-btn" data-fmt="amr">AMR</button>
+          <button type="button" class="format-btn" data-fmt="alac">ALAC</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>Calidad (Bitrate)</label>
+          <select id="opt-br">
+            <option value="320k">320 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="128k">128 kbps</option>
+            <option value="96k">96 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Velocidad (<span id="speed-lbl">1.0x</span>)</label>
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label>Volumen (<span id="gain-lbl">100%</span>)</label>
+          <input type="range" id="opt-gain" min="50" max="200" step="10" value="100" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-convert" class="convert-btn" disabled>Recortar y Convertir</button>
+      <div id="status-box" class="status-box" role="status"></div>
+      <div id="result-card" class="result-card">
+        <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
+        <audio id="out-player" controls style="width:100%;"></audio>
+        <a id="btn-download" class="download-btn" href="#" download="converted.mp3">Descargar archivo convertido</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- AdSense Bottom Slot -->
+
+  <section class="content-section">
+    <h2>Convertir FLAC a OGG online</h2>
+    <p>Convierte tus archivos FLAC a OGG al instante desde el navegador sin instalar aplicaciones. Selecciona tu archivo, elige la calidad y descarga en OGG.</p>
+    <p>También puedes recortar la parte exacta en la onda de audio y aumentar el volumen hasta el 200 % antes de guardar en OGG.</p>
+    <div class="faq-list"><div class="faq-item"><h3>¿Se pierde calidad al convertir FLAC a OGG?</h3><p>Eligiendo 192 kbps o 320 kbps obtendrás un audio OGG nítido y con excelente fidelidad.</p></div><div class="faq-item"><h3>¿Es seguro convertir FLAC a OGG aquí?</h3><p>Sí, todo se procesa localmente en tu dispositivo sin subir archivos a servidores externos.</p></div></div>
+    <p style="margin-top:12px;"><strong>Privacidad:</strong> Todo el procesamiento se realiza localmente en tu navegador sin subir archivos a ningún servidor.</p>
+  </section>
+
+  <section class="content-section">
+    <h2>Herramientas de conversión y recorte</h2>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>Conversiones populares de FLAC</h3><a href="flac-to-mp3.html" class="">Convertir FLAC a MP3</a><a href="flac-to-wav.html" class="">Convertir FLAC a WAV</a><a href="flac-to-m4a.html" class="">Convertir FLAC a M4A</a><a href="flac-to-aac.html" class="">Convertir FLAC a AAC</a><a href="flac-to-ogg.html" class="current">Convertir FLAC a OGG</a><a href="flac-to-flac.html" class="">Recortar FLAC</a><a href="flac-to-webm.html" class="">Convertir FLAC a WEBM</a><a href="flac-to-wma.html" class="">Convertir FLAC a WMA</a></div><div class="tools-col"><h3>Más formatos FLAC</h3><a href="flac-to-ac3.html" class="">Convertir FLAC a AC3</a><a href="flac-to-aiff.html" class="">Convertir FLAC a AIFF</a><a href="flac-to-mp2.html" class="">Convertir FLAC a MP2</a><a href="flac-to-caf.html" class="">Convertir FLAC a CAF</a><a href="flac-to-opus.html" class="">Convertir FLAC a OPUS</a><a href="flac-to-amr.html" class="">Convertir FLAC a AMR</a><a href="flac-to-alac.html" class="">Convertir FLAC a ALAC</a></div><div class="tools-col"><h3>Recorte y Video</h3><a href="mp4-to-mp3.html" class="">Convertir MP4 a MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-legal">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 Conversor de Audio Pro
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

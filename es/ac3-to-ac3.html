@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recortar y editar AC3 online gratis</title>
+  <meta name="description" content="Recorta archivos AC3, sube el volumen y cambia la velocidad gratis sin programas." />
+  <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/es/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="fr" href="https://audiopro.monaoat-12.workers.dev/fr/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/ac3-to-ac3.html" />
+  <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/ac3-to-ac3.html" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Se pierde calidad al convertir AC3 a AC3?", "acceptedAnswer": {"@type": "Answer", "text": "Eligiendo 192 kbps o 320 kbps obtendrás un audio AC3 nítido y con excelente fidelidad."}}, {"@type": "Question", "name": "¿Es seguro convertir AC3 a AC3 aquí?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, todo se procesa localmente en tu dispositivo sin subir archivos a servidores externos."}}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+</head>
+<body data-default-fmt="ac3" data-default-gain="100" data-default-speed="1.0">
+  <nav class="navbar">
+    <a class="logo" href="/es/index.html">
+      <span class="logo-badge">PRO</span>
+      <span>Conversor de Audio Pro</span>
+    </a>
+    <div class="lang-switch">
+      <a class="lang-pill" href="/ac3-to-ac3.html">عربي</a><a class="lang-pill" href="/en/ac3-to-ac3.html">EN</a><a class="lang-pill" href="/fr/ac3-to-ac3.html">FR</a><a class="lang-pill" href="/de/ac3-to-ac3.html">DE</a><a class="lang-pill active" href="/es/ac3-to-ac3.html">ES</a>
+    </div>
+  </nav>
+
+  <!-- AdSense Top Slot -->
+
+  <main class="container">
+    <header class="header">
+      <h1>Recortar y editar AC3 online</h1>
+      <p>Corta tus clips AC3 y ajusta el volumen o la velocidad en segundos</p>
+    </header>
+
+    <section class="body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
+        <div style="font-weight:700;margin-bottom:4px;">Haz clic para elegir un archivo de audio o video (o arrástralo aquí)</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">Soporta: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
+      </div>
+
+      <div id="player-card" class="card-box">
+        <div class="meta-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="meta-name" class="badge">audio.mp3</span>
+            <span id="meta-dur" class="badge">0.0s</span>
+          </div>
+          <button type="button" id="btn-clear" class="clear-btn">Quitar</button>
+        </div>
+        <div class="trim-wrap"><canvas id="trim-canvas" width="720" height="76"></canvas></div>
+        <div class="trim-info"><span id="lbl-start">00:00.0</span><span id="lbl-dur">0.0s</span><span id="lbl-end">00:00.0</span></div>
+        <button type="button" id="btn-play" class="play-btn">▶ Reproducir selección</button>
+        <audio id="audio-el" style="display:none;"></audio>
+        <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
+      </div>
+
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Elige el formato de salida:</div>
+        <div class="format-grid" id="format-grid">
+          <button type="button" class="format-btn" data-fmt="mp3">MP3</button>
+          <button type="button" class="format-btn" data-fmt="wav">WAV</button>
+          <button type="button" class="format-btn" data-fmt="m4a">M4A</button>
+          <button type="button" class="format-btn" data-fmt="aac">AAC</button>
+          <button type="button" class="format-btn" data-fmt="ogg">OGG</button>
+          <button type="button" class="format-btn" data-fmt="flac">FLAC</button>
+          <button type="button" class="format-btn" data-fmt="webm">WEBM</button>
+          <button type="button" class="format-btn" data-fmt="wma">WMA</button>
+          <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
+          <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+          <button type="button" class="format-btn" data-fmt="mp2">MP2</button>
+          <button type="button" class="format-btn" data-fmt="caf">CAF</button>
+          <button type="button" class="format-btn" data-fmt="opus">OPUS</button>
+          <button type="button" class="format-btn" data-fmt="amr">AMR</button>
+          <button type="button" class="format-btn" data-fmt="alac">ALAC</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>Calidad (Bitrate)</label>
+          <select id="opt-br">
+            <option value="320k">320 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="128k">128 kbps</option>
+            <option value="96k">96 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Velocidad (<span id="speed-lbl">1.0x</span>)</label>
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label>Volumen (<span id="gain-lbl">100%</span>)</label>
+          <input type="range" id="opt-gain" min="50" max="200" step="10" value="100" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-convert" class="convert-btn" disabled>Recortar y Convertir</button>
+      <div id="status-box" class="status-box" role="status"></div>
+      <div id="result-card" class="result-card">
+        <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
+        <audio id="out-player" controls style="width:100%;"></audio>
+        <a id="btn-download" class="download-btn" href="#" download="converted.mp3">Descargar archivo convertido</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- AdSense Bottom Slot -->
+
+  <section class="content-section">
+    <h2>Recortar y editar AC3 online</h2>
+    <p>Convierte tus archivos AC3 a AC3 al instante desde el navegador sin instalar aplicaciones. Selecciona tu archivo, elige la calidad y descarga en AC3.</p>
+    <p>También puedes recortar la parte exacta en la onda de audio y aumentar el volumen hasta el 200 % antes de guardar en AC3.</p>
+    <div class="faq-list"><div class="faq-item"><h3>¿Se pierde calidad al convertir AC3 a AC3?</h3><p>Eligiendo 192 kbps o 320 kbps obtendrás un audio AC3 nítido y con excelente fidelidad.</p></div><div class="faq-item"><h3>¿Es seguro convertir AC3 a AC3 aquí?</h3><p>Sí, todo se procesa localmente en tu dispositivo sin subir archivos a servidores externos.</p></div></div>
+    <p style="margin-top:12px;"><strong>Privacidad:</strong> Todo el procesamiento se realiza localmente en tu navegador sin subir archivos a ningún servidor.</p>
+  </section>
+
+  <section class="content-section">
+    <h2>Herramientas de conversión y recorte</h2>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>Conversiones populares de AC3</h3><a href="ac3-to-mp3.html" class="">Convertir AC3 a MP3</a><a href="ac3-to-wav.html" class="">Convertir AC3 a WAV</a><a href="ac3-to-m4a.html" class="">Convertir AC3 a M4A</a><a href="ac3-to-aac.html" class="">Convertir AC3 a AAC</a><a href="ac3-to-ogg.html" class="">Convertir AC3 a OGG</a><a href="ac3-to-flac.html" class="">Convertir AC3 a FLAC</a><a href="ac3-to-webm.html" class="">Convertir AC3 a WEBM</a><a href="ac3-to-wma.html" class="">Convertir AC3 a WMA</a></div><div class="tools-col"><h3>Más formatos AC3</h3><a href="ac3-to-ac3.html" class="current">Recortar AC3</a><a href="ac3-to-aiff.html" class="">Convertir AC3 a AIFF</a><a href="ac3-to-mp2.html" class="">Convertir AC3 a MP2</a><a href="ac3-to-caf.html" class="">Convertir AC3 a CAF</a><a href="ac3-to-opus.html" class="">Convertir AC3 a OPUS</a><a href="ac3-to-amr.html" class="">Convertir AC3 a AMR</a><a href="ac3-to-alac.html" class="">Convertir AC3 a ALAC</a></div><div class="tools-col"><h3>Recorte y Video</h3><a href="mp4-to-mp3.html" class="">Convertir MP4 a MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-legal">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 Conversor de Audio Pro
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

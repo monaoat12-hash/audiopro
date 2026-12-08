@@ -25,6 +25,75 @@
   const outPlayer = document.getElementById('out-player');
   const btnDownload = document.getElementById('btn-download');
 
+  const PAGE_LANG = (document.documentElement.lang || 'ar').toLowerCase().slice(0, 2);
+  const I18N = {
+    ar: {
+      selected: 'المحدد',
+      play: '▶ تشغيل الجزء المحدد',
+      pause: '⏸ إيقاف مؤقت',
+      loadedFmt: (f) => `تم التعرف على صيغة الملف (${f}). اضغط على الصيغة المطلوبة للانتقال والتحويل.`,
+      loadedUnknown: 'تم تحميل الملف. اختر الصيغة المطلوبة ثم اضغط تحويل.',
+      restored: 'تم نقل الملف تلقائياً إلى هذه الأداة. اضغط تحويل الآن.',
+      redirecting: (f) => `جاري نقلك مع ملفك إلى أداة التحويل إلى ${f}...`,
+      converting: (f) => `جاري قص وتحويل المقطع إلى ${f}...`,
+      done: (f) => `تم القص والتحويل إلى ${f} بنجاح!`,
+      err: (m) => 'فشل التحويل لهذه الصيغة: ' + m
+    },
+    en: {
+      selected: 'Selected',
+      play: '▶ Play Selection',
+      pause: '⏸ Pause',
+      loadedFmt: (f) => `Detected ${f} file. Click any target format below to switch and convert.`,
+      loadedUnknown: 'File loaded. Choose a target format and click Convert.',
+      restored: 'File transferred automatically. Click Convert Now to start.',
+      redirecting: (f) => `Opening ${f} converter with your file...`,
+      converting: (f) => `Trimming and converting to ${f}...`,
+      done: (f) => `Converted to ${f} successfully!`,
+      err: (m) => 'Conversion failed: ' + m
+    },
+    fr: {
+      selected: 'Sélection',
+      play: '▶ Lire la sélection',
+      pause: '⏸ Pause',
+      loadedFmt: (f) => `Fichier ${f} détecté. Cliquez sur le format souhaité pour convertir.`,
+      loadedUnknown: 'Fichier chargé. Choisissez le format et cliquez sur Convertir.',
+      restored: 'Fichier transféré automatiquement. Cliquez sur Convertir.',
+      redirecting: (f) => `Ouverture du convertisseur ${f} avec votre fichier...`,
+      converting: (f) => `Découpage et conversion en ${f}...`,
+      done: (f) => `Converti en ${f} avec succès !`,
+      err: (m) => 'Échec de la conversion : ' + m
+    },
+    de: {
+      selected: 'Auswahl',
+      play: '▶ Auswahl abspielen',
+      pause: '⏸ Pause',
+      loadedFmt: (f) => `${f}-Datei erkannt. Klicken Sie auf ein Zielformat zum Konvertieren.`,
+      loadedUnknown: 'Datei geladen. Zielformat wählen und auf Konvertieren klicken.',
+      restored: 'Datei automatisch übernommen. Klicken Sie jetzt auf Konvertieren.',
+      redirecting: (f) => `Öffne ${f}-Konverter mit Ihrer Datei...`,
+      converting: (f) => `Schneiden und Konvertieren in ${f}...`,
+      done: (f) => `Erfolgreich in ${f} konvertiert!`,
+      err: (m) => 'Konvertierung fehlgeschlagen: ' + m
+    },
+    es: {
+      selected: 'Selección',
+      play: '▶ Reproducir selección',
+      pause: '⏸ Pausa',
+      loadedFmt: (f) => `Archivo ${f} detectado. Haz clic en el formato deseado para convertir.`,
+      loadedUnknown: 'Archivo cargado. Elige el formato y haz clic en Convertir.',
+      restored: 'Archivo transferido automáticamente. Haz clic en Convertir ahora.',
+      redirecting: (f) => `Abriendo conversor a ${f} con tu archivo...`,
+      converting: (f) => `Recortando y convirtiendo a ${f}...`,
+      done: (f) => `¡Convertido a ${f} con éxito!`,
+      err: (m) => 'Error al convertir: ' + m
+    }
+  };
+  const T = I18N[PAGE_LANG] || I18N.en;
+
+  function getLangPrefix() {
+    return ['en', 'fr', 'de', 'es'].includes(PAGE_LANG) ? `/${PAGE_LANG}/` : '/';
+  }
+
   const bodyDs = document.body.dataset;
   const defaultFmt = bodyDs.defaultFmt || 'mp3';
   if (bodyDs.defaultGain) {
@@ -219,7 +288,7 @@
   function updateLabels() {
     lblStart.textContent = fmtTime(state.startSec);
     lblEnd.textContent = fmtTime(state.endSec);
-    lblDur.textContent = `المحدد: ${(state.endSec - state.startSec).toFixed(1)}s`;
+    lblDur.textContent = `${T.selected}: ${(state.endSec - state.startSec).toFixed(1)}s`;
   }
 
   let activeHandle = 0;
@@ -304,13 +373,11 @@
     updateLabels(); drawTrimBar();
 
     if (restored) {
-      setStatus('success', 'تم نقل الملف تلقائياً إلى هذه الأداة. اضغط تحويل الآن.');
+      setStatus('success', T.restored);
     } else {
       await saveSharedState();
       const detected = detectSourceFmt(file);
-      setStatus('success', detected
-        ? `تم التعرف على صيغة الملف (${detected.toUpperCase()}). اضغط على الصيغة المطلوبة للانتقال والتحويل.`
-        : 'تم تحميل الملف. اختر الصيغة المطلوبة ثم اضغط تحويل.');
+      setStatus('success', detected ? T.loadedFmt(detected.toUpperCase()) : T.loadedUnknown);
     }
   }
 
@@ -320,7 +387,7 @@
     if (!el || el.paused) return;
     state.playhead = el.currentTime;
     drawTrimBar();
-    if (el.currentTime >= state.endSec) { el.pause(); btnPlay.textContent = '▶ تشغيل الجزء المحدد'; return; }
+    if (el.currentTime >= state.endSec) { el.pause(); btnPlay.textContent = T.play; return; }
     rafId = requestAnimationFrame(watchPlay);
   }
 
@@ -328,10 +395,10 @@
     const el = state.activeEl;
     if (!el) return;
     if (!el.paused) {
-      el.pause(); if (rafId) cancelAnimationFrame(rafId); btnPlay.textContent = '▶ تشغيل الجزء المحدد';
+      el.pause(); if (rafId) cancelAnimationFrame(rafId); btnPlay.textContent = T.play;
     } else {
       el.currentTime = state.startSec; el.playbackRate = parseFloat(optSpeed.value) || 1.0;
-      el.play(); btnPlay.textContent = '⏸ إيقاف مؤقت'; watchPlay();
+      el.play(); btnPlay.textContent = T.pause; watchPlay();
     }
   });
 
@@ -462,7 +529,7 @@
     if (!state.file) return;
     btnConvert.disabled = true;
     resultCard.classList.remove('visible');
-    setStatus('info', `جاري قص وتحويل المقطع إلى ${state.targetFmt.toUpperCase()}...`);
+    setStatus('info', T.converting(state.targetFmt.toUpperCase()));
 
     const baseName = state.file.name.replace(/\.[^.]+$/, '');
     const speed = parseFloat(optSpeed.value) || 1.0;
@@ -584,9 +651,9 @@
         outPlayer.style.display = 'none';
       }
       resultCard.classList.add('visible');
-      setStatus('success', `تم القص والتحويل إلى ${finalExt.toUpperCase()} بنجاح!`);
+      setStatus('success', T.done(finalExt.toUpperCase()));
     } catch (err) {
-      setStatus('error', 'فشل التحويل لهذه الصيغة: ' + (err.message || 'يرجى تجربة MP3 أو WAV.'));
+      setStatus('error', T.err(err.message || 'MP3 / WAV'));
     } finally {
       btnConvert.disabled = false;
     }
@@ -602,9 +669,9 @@
       const targetPage = resolveTargetPage(state.file, fmt);
       const currentPage = getCurrentPageName();
       if (targetPage && targetPage !== currentPage) {
-        setStatus('info', `جاري نقلك مع ملفك إلى أداة التحويل إلى ${fmt.toUpperCase()}...`);
+        setStatus('info', T.redirecting(fmt.toUpperCase()));
         await saveSharedState(fmt);
-        window.location.href = targetPage;
+        window.location.href = getLangPrefix() + targetPage;
       }
     }
   });
@@ -617,7 +684,7 @@
       if (!href || href === getCurrentPageName()) return;
       e.preventDefault();
       await saveSharedState();
-      window.location.href = href;
+      window.location.href = href.startsWith('/') ? href : (getLangPrefix() + href);
     });
   });
 

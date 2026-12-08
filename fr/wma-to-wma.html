@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Couper et modifier WMA en ligne gratuit</title>
+  <meta name="description" content="Découpez vos fichiers WMA, augmentez le volume et modifiez la vitesse gratuitement." />
+  <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/fr/wma-to-wma.html" />
+  <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/wma-to-wma.html" />
+  <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/wma-to-wma.html" />
+  <link rel="alternate" hreflang="fr" href="https://audiopro.monaoat-12.workers.dev/fr/wma-to-wma.html" />
+  <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/wma-to-wma.html" />
+  <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/wma-to-wma.html" />
+  <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/wma-to-wma.html" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "La conversion de WMA en WMA réduit-elle la qualité ?", "acceptedAnswer": {"@type": "Answer", "text": "En choisissant 192 kbps ou 320 kbps, votre fichier WMA conserve une excellente clarté audio."}}, {"@type": "Question", "name": "Mes fichiers WMA restent-ils privés ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui, la conversion s’exécute localement sur votre appareil sans aucun envoi en ligne."}}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+</head>
+<body data-default-fmt="wma" data-default-gain="100" data-default-speed="1.0">
+  <nav class="navbar">
+    <a class="logo" href="/fr/index.html">
+      <span class="logo-badge">PRO</span>
+      <span>Convertisseur Audio Pro</span>
+    </a>
+    <div class="lang-switch">
+      <a class="lang-pill" href="/wma-to-wma.html">عربي</a><a class="lang-pill" href="/en/wma-to-wma.html">EN</a><a class="lang-pill active" href="/fr/wma-to-wma.html">FR</a><a class="lang-pill" href="/de/wma-to-wma.html">DE</a><a class="lang-pill" href="/es/wma-to-wma.html">ES</a>
+    </div>
+  </nav>
+
+  <!-- AdSense Top Slot -->
+
+  <main class="container">
+    <header class="header">
+      <h1>Couper et éditer WMA en ligne</h1>
+      <p>Découpez vos extraits WMA et ajustez le volume directement dans votre navigateur</p>
+    </header>
+
+    <section class="body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
+        <div style="font-weight:700;margin-bottom:4px;">Cliquez pour choisir un fichier audio ou vidéo (ou glissez-déposez)</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">Formats : MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
+      </div>
+
+      <div id="player-card" class="card-box">
+        <div class="meta-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="meta-name" class="badge">audio.mp3</span>
+            <span id="meta-dur" class="badge">0.0s</span>
+          </div>
+          <button type="button" id="btn-clear" class="clear-btn">Supprimer</button>
+        </div>
+        <div class="trim-wrap"><canvas id="trim-canvas" width="720" height="76"></canvas></div>
+        <div class="trim-info"><span id="lbl-start">00:00.0</span><span id="lbl-dur">0.0s</span><span id="lbl-end">00:00.0</span></div>
+        <button type="button" id="btn-play" class="play-btn">▶ Lire la sélection</button>
+        <audio id="audio-el" style="display:none;"></audio>
+        <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
+      </div>
+
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Choisissez le format cible :</div>
+        <div class="format-grid" id="format-grid">
+          <button type="button" class="format-btn" data-fmt="mp3">MP3</button>
+          <button type="button" class="format-btn" data-fmt="wav">WAV</button>
+          <button type="button" class="format-btn" data-fmt="m4a">M4A</button>
+          <button type="button" class="format-btn" data-fmt="aac">AAC</button>
+          <button type="button" class="format-btn" data-fmt="ogg">OGG</button>
+          <button type="button" class="format-btn" data-fmt="flac">FLAC</button>
+          <button type="button" class="format-btn" data-fmt="webm">WEBM</button>
+          <button type="button" class="format-btn" data-fmt="wma">WMA</button>
+          <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
+          <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+          <button type="button" class="format-btn" data-fmt="mp2">MP2</button>
+          <button type="button" class="format-btn" data-fmt="caf">CAF</button>
+          <button type="button" class="format-btn" data-fmt="opus">OPUS</button>
+          <button type="button" class="format-btn" data-fmt="amr">AMR</button>
+          <button type="button" class="format-btn" data-fmt="alac">ALAC</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>Qualité (Bitrate)</label>
+          <select id="opt-br">
+            <option value="320k">320 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="128k">128 kbps</option>
+            <option value="96k">96 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vitesse (<span id="speed-lbl">1.0x</span>)</label>
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label>Volume (<span id="gain-lbl">100%</span>)</label>
+          <input type="range" id="opt-gain" min="50" max="200" step="10" value="100" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-convert" class="convert-btn" disabled>Couper et Convertir</button>
+      <div id="status-box" class="status-box" role="status"></div>
+      <div id="result-card" class="result-card">
+        <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
+        <audio id="out-player" controls style="width:100%;"></audio>
+        <a id="btn-download" class="download-btn" href="#" download="converted.mp3">Télécharger le fichier</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- AdSense Bottom Slot -->
+
+  <section class="content-section">
+    <h2>Couper et éditer WMA en ligne</h2>
+    <p>Convertissez facilement vos fichiers WMA au format WMA directement dans votre navigateur sans logiciel. Sélectionnez votre fichier, ajustez la qualité et téléchargez en WMA.</p>
+    <p>Vous pouvez également couper le début ou la fin sur la forme d’onde et amplifier le son avant d’exporter en WMA.</p>
+    <div class="faq-list"><div class="faq-item"><h3>La conversion de WMA en WMA réduit-elle la qualité ?</h3><p>En choisissant 192 kbps ou 320 kbps, votre fichier WMA conserve une excellente clarté audio.</p></div><div class="faq-item"><h3>Mes fichiers WMA restent-ils privés ?</h3><p>Oui, la conversion s’exécute localement sur votre appareil sans aucun envoi en ligne.</p></div></div>
+    <p style="margin-top:12px;"><strong>Confidentialité :</strong> Tout le traitement s’effectue localement dans votre navigateur. Aucun fichier n’est envoyé sur un serveur.</p>
+  </section>
+
+  <section class="content-section">
+    <h2>Outils de conversion et découpage audio</h2>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>Conversions WMA populaires</h3><a href="wma-to-mp3.html" class="">Convertir WMA en MP3</a><a href="wma-to-wav.html" class="">Convertir WMA en WAV</a><a href="wma-to-m4a.html" class="">Convertir WMA en M4A</a><a href="wma-to-aac.html" class="">Convertir WMA en AAC</a><a href="wma-to-ogg.html" class="">Convertir WMA en OGG</a><a href="wma-to-flac.html" class="">Convertir WMA en FLAC</a><a href="wma-to-webm.html" class="">Convertir WMA en WEBM</a><a href="wma-to-wma.html" class="current">Couper WMA</a></div><div class="tools-col"><h3>Autres formats WMA</h3><a href="wma-to-ac3.html" class="">Convertir WMA en AC3</a><a href="wma-to-aiff.html" class="">Convertir WMA en AIFF</a><a href="wma-to-mp2.html" class="">Convertir WMA en MP2</a><a href="wma-to-caf.html" class="">Convertir WMA en CAF</a><a href="wma-to-opus.html" class="">Convertir WMA en OPUS</a><a href="wma-to-amr.html" class="">Convertir WMA en AMR</a><a href="wma-to-alac.html" class="">Convertir WMA en ALAC</a></div><div class="tools-col"><h3>Outils Audio & Vidéo</h3><a href="mp4-to-mp3.html" class="">Convertir MP4 en MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-legal">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 Convertisseur Audio Pro
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

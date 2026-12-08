@@ -7,19 +7,29 @@
   <meta name="description" content="حوّل ملفات ALAC إلى MP3 أونلاين مجاناً وبأعلى جودة مع إمكانية قص المقطع وتعديل الصوت والسرعة." />
   <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
   <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/alac-to-mp3.html" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/alac-to-mp3.html" />
+  <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/alac-to-mp3.html" />
+  <link rel="alternate" hreflang="fr" href="https://audiopro.monaoat-12.workers.dev/fr/alac-to-mp3.html" />
+  <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/alac-to-mp3.html" />
+  <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/alac-to-mp3.html" />
+  <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/alac-to-mp3.html" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "هل تنخفض جودة الصوت عند التحويل من ALAC إلى MP3؟", "acceptedAnswer": {"@type": "Answer", "text": "عند اختيار جودة 192 kbps أو 320 kbps تحصل على صوت MP3 نقي وواضح جداً مع الحفاظ على التوازن بين الجودة وحجم الملف."}}, {"@type": "Question", "name": "هل أحتاج لتثبيت برنامج لتحويل ALAC إلى MP3؟", "acceptedAnswer": {"@type": "Answer", "text": "لا، يعمل المحوّل بالكامل في متصفح الهاتف أو الكمبيوتر دون رفع ملفاتك لأي خادم."}}]}</script>
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 </head>
 <body data-default-fmt="mp3" data-default-gain="100" data-default-speed="1.0">
   <nav class="navbar">
-    <a class="logo" href="index.html">
+    <a class="logo" href="/index.html">
       <span class="logo-badge">PRO</span>
       <span>محوّل الصوتيات الشامل</span>
     </a>
+    <div class="lang-switch">
+      <a class="lang-pill active" href="/alac-to-mp3.html">عربي</a><a class="lang-pill" href="/en/alac-to-mp3.html">EN</a><a class="lang-pill" href="/fr/alac-to-mp3.html">FR</a><a class="lang-pill" href="/de/alac-to-mp3.html">DE</a><a class="lang-pill" href="/es/alac-to-mp3.html">ES</a>
+    </div>
   </nav>
 
-  <!-- ضع كود إعلان AdSense العلوي هنا بعد القبول -->
+  <!-- AdSense Top Slot -->
 
   <main class="container">
     <header class="header">
@@ -28,7 +38,7 @@
     </header>
 
     <section class="body">
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="اختر ملفاً صوتياً أو فيديو">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
         <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
         <div style="font-weight:700;margin-bottom:4px;">اضغط لاختيار ملف صوتي أو فيديو (أو اسحبه وأفلته هنا)</div>
         <div style="font-size:0.82rem;color:var(--text-muted);">يدعم: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
@@ -43,16 +53,8 @@
           </div>
           <button type="button" id="btn-clear" class="clear-btn">إزالة</button>
         </div>
-
-        <div class="trim-wrap">
-          <canvas id="trim-canvas" width="720" height="76"></canvas>
-        </div>
-        <div class="trim-info">
-          <span id="lbl-start">00:00.0</span>
-          <span id="lbl-dur">المحدد: 0.0s</span>
-          <span id="lbl-end">00:00.0</span>
-        </div>
-
+        <div class="trim-wrap"><canvas id="trim-canvas" width="720" height="76"></canvas></div>
+        <div class="trim-info"><span id="lbl-start">00:00.0</span><span id="lbl-dur">0.0s</span><span id="lbl-end">00:00.0</span></div>
         <button type="button" id="btn-play" class="play-btn">▶ تشغيل الجزء المحدد</button>
         <audio id="audio-el" style="display:none;"></audio>
         <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
@@ -83,9 +85,9 @@
         <div class="field">
           <label>الجودة (Bitrate)</label>
           <select id="opt-br">
-            <option value="320k">320 kbps (أعلى جودة)</option>
+            <option value="320k">320 kbps</option>
             <option value="256k">256 kbps</option>
-            <option value="192k" selected>192 kbps (ممتاز)</option>
+            <option value="192k" selected>192 kbps</option>
             <option value="128k">128 kbps</option>
             <option value="96k">96 kbps</option>
           </select>
@@ -101,9 +103,7 @@
       </div>
 
       <button type="button" id="btn-convert" class="convert-btn" disabled>قص وتحويل المقطع الآن</button>
-
       <div id="status-box" class="status-box" role="status"></div>
-
       <div id="result-card" class="result-card">
         <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
         <audio id="out-player" controls style="width:100%;"></audio>
@@ -112,53 +112,30 @@
     </section>
   </main>
 
-  <!-- ضع كود إعلان AdSense السفلي هنا بعد القبول -->
+  <!-- AdSense Bottom Slot -->
 
   <section class="content-section">
-    <h2>عن هذه الأداة</h2>
-    <p>أداة متخصصة لتحويل الملفات الصوتية من صيغة ALAC إلى MP3 بجودة عالية، مع إمكانية قص الجزء المطلوب وتعديل مستوى الصوت والسرعة مباشرة على جهازك بدون رفع الملفات.</p>
-    <p><strong>الخصوصية والأمان:</strong> تتم جميع عمليات المعالجة محلياً على جهازك ولا يتم رفع أي ملف صوتي أو فيديو إلى أي خادم. قد يستخدم الموقع مستقبلاً إعلانات Google AdSense لعرض إعلانات مناسبة مجاناً.</p>
+    <h2>تحويل ALAC إلى MP3 أونلاين</h2>
+    <p>تتيح لك هذه الأداة تحويل ملفات ALAC إلى MP3 بسرعة فائقة وجودة عالية مباشرة داخل متصفحك بدون تثبيت برامج. بمجرد اختيار الملف يتم التعرف عليه تلقائياً وتجهيزه للتحويل.</p>
+    <p>يمكنك قص البداية والنهاية بدقة عبر شريط الموجة الصوتية، ورفع الصوت أو تغيير السرعة قبل حفظ الملف النهائي بصيغة MP3.</p>
+    <div class="faq-list"><div class="faq-item"><h3>هل تنخفض جودة الصوت عند التحويل من ALAC إلى MP3؟</h3><p>عند اختيار جودة 192 kbps أو 320 kbps تحصل على صوت MP3 نقي وواضح جداً مع الحفاظ على التوازن بين الجودة وحجم الملف.</p></div><div class="faq-item"><h3>هل أحتاج لتثبيت برنامج لتحويل ALAC إلى MP3؟</h3><p>لا، يعمل المحوّل بالكامل في متصفح الهاتف أو الكمبيوتر دون رفع ملفاتك لأي خادم.</p></div></div>
+    <p style="margin-top:12px;"><strong>الخصوصية والأمان:</strong> تتم جميع عمليات المعالجة محلياً على جهازك ولا يتم رفع أي ملف صوتي أو فيديو إلى أي خادم. قد يستخدم الموقع مستقبلاً إعلانات Google AdSense لعرض إعلانات مناسبة مجاناً.</p>
   </section>
 
   <section class="content-section">
     <h2>أدوات تحويل وقص الصوتيات</h2>
-    <div class="tools-footer-grid">
-      <div class="tools-col">
-        <h3>تحويلات ALAC الشائعة</h3>
-        <a href="alac-to-mp3.html" class="current">تحويل ALAC إلى MP3</a>
-          <a href="alac-to-wav.html" class="">تحويل ALAC إلى WAV</a>
-          <a href="alac-to-m4a.html" class="">تحويل ALAC إلى M4A</a>
-          <a href="alac-to-aac.html" class="">تحويل ALAC إلى AAC</a>
-          <a href="alac-to-ogg.html" class="">تحويل ALAC إلى OGG</a>
-          <a href="alac-to-flac.html" class="">تحويل ALAC إلى FLAC</a>
-          <a href="alac-to-webm.html" class="">تحويل ALAC إلى WEBM</a>
-          <a href="alac-to-wma.html" class="">تحويل ALAC إلى WMA</a>
-      </div>
-      <div class="tools-col">
-        <h3>تحويلات ALAC الإضافية</h3>
-        <a href="alac-to-ac3.html" class="">تحويل ALAC إلى AC3</a>
-          <a href="alac-to-aiff.html" class="">تحويل ALAC إلى AIFF</a>
-          <a href="alac-to-mp2.html" class="">تحويل ALAC إلى MP2</a>
-          <a href="alac-to-caf.html" class="">تحويل ALAC إلى CAF</a>
-          <a href="alac-to-opus.html" class="">تحويل ALAC إلى OPUS</a>
-          <a href="alac-to-amr.html" class="">تحويل ALAC إلى AMR</a>
-          <a href="alac-to-alac.html" class="">قص وتعديل ALAC</a>
-      </div>
-      <div class="tools-col">
-        <h3>أدوات القص والفيديو</h3>
-        <a href="mp4-to-mp3.html" class="">تحويل الفيديو MP4 إلى MP3</a>
-          <a href="video-to-audio.html" class="">استخراج الصوت من الفيديو</a>
-          <a href="audio-cutter.html" class="">قص الصوت والأغاني أونلاين</a>
-          <a href="volume-booster.html" class="">رفع وتضخيم صوت المقطع</a>
-          <a href="audio-speed.html" class="">تغيير سرعة الصوت أونلاين</a>
-      </div>
-    </div>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>تحويلات ALAC الشائعة</h3><a href="alac-to-mp3.html" class="current">تحويل ALAC إلى MP3</a><a href="alac-to-wav.html" class="">تحويل ALAC إلى WAV</a><a href="alac-to-m4a.html" class="">تحويل ALAC إلى M4A</a><a href="alac-to-aac.html" class="">تحويل ALAC إلى AAC</a><a href="alac-to-ogg.html" class="">تحويل ALAC إلى OGG</a><a href="alac-to-flac.html" class="">تحويل ALAC إلى FLAC</a><a href="alac-to-webm.html" class="">تحويل ALAC إلى WEBM</a><a href="alac-to-wma.html" class="">تحويل ALAC إلى WMA</a></div><div class="tools-col"><h3>تحويلات ALAC الإضافية</h3><a href="alac-to-ac3.html" class="">تحويل ALAC إلى AC3</a><a href="alac-to-aiff.html" class="">تحويل ALAC إلى AIFF</a><a href="alac-to-mp2.html" class="">تحويل ALAC إلى MP2</a><a href="alac-to-caf.html" class="">تحويل ALAC إلى CAF</a><a href="alac-to-opus.html" class="">تحويل ALAC إلى OPUS</a><a href="alac-to-amr.html" class="">تحويل ALAC إلى AMR</a><a href="alac-to-alac.html" class="">قص وتعديل ALAC</a></div><div class="tools-col"><h3>أدوات القص والفيديو</h3><a href="mp4-to-mp3.html" class="">تحويل MP4 إلى MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
   </section>
 
   <footer class="site-footer">
-    © 2026 محوّل الصوتيات الشامل • جميع الحقوق محفوظة
+    <div class="footer-legal">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 محوّل الصوتيات الشامل
   </footer>
 
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

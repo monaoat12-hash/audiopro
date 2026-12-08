@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convert FLAC to AC3 Online Free | Audio Converter Pro</title>
+  <meta name="description" content="Convert FLAC to AC3 online for free in high quality. Trim audio, boost volume, and adjust speed directly in your browser." />
+  <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/en/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="fr" href="https://audiopro.monaoat-12.workers.dev/fr/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/flac-to-ac3.html" />
+  <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/flac-to-ac3.html" />
+  <link rel="stylesheet" href="/style.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does converting FLAC to AC3 reduce audio quality?", "acceptedAnswer": {"@type": "Answer", "text": "Selecting 192 kbps or 320 kbps (or a lossless format like WAV/FLAC) keeps your AC3 output crisp and clear for phones, cars, and editing."}}, {"@type": "Question", "name": "Is it safe to convert FLAC to AC3 here?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Processing runs locally on your device using WebAssembly, so your FLAC file never leaves your computer or phone."}}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+</head>
+<body data-default-fmt="ac3" data-default-gain="100" data-default-speed="1.0">
+  <nav class="navbar">
+    <a class="logo" href="/en/index.html">
+      <span class="logo-badge">PRO</span>
+      <span>Audio Converter Pro</span>
+    </a>
+    <div class="lang-switch">
+      <a class="lang-pill" href="/flac-to-ac3.html">عربي</a><a class="lang-pill active" href="/en/flac-to-ac3.html">EN</a><a class="lang-pill" href="/fr/flac-to-ac3.html">FR</a><a class="lang-pill" href="/de/flac-to-ac3.html">DE</a><a class="lang-pill" href="/es/flac-to-ac3.html">ES</a>
+    </div>
+  </nav>
+
+  <!-- AdSense Top Slot -->
+
+  <main class="container">
+    <header class="header">
+      <h1>Convert FLAC to AC3 Online</h1>
+      <p>Fast, private FLAC to AC3 conversion with precision waveform trimming and bitrate control</p>
+    </header>
+
+    <section class="body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button">
+        <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
+        <div style="font-weight:700;margin-bottom:4px;">Click to choose an audio or video file (or drag & drop here)</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">Supports: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
+      </div>
+
+      <div id="player-card" class="card-box">
+        <div class="meta-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="meta-name" class="badge">audio.mp3</span>
+            <span id="meta-dur" class="badge">0.0s</span>
+          </div>
+          <button type="button" id="btn-clear" class="clear-btn">Remove</button>
+        </div>
+        <div class="trim-wrap"><canvas id="trim-canvas" width="720" height="76"></canvas></div>
+        <div class="trim-info"><span id="lbl-start">00:00.0</span><span id="lbl-dur">0.0s</span><span id="lbl-end">00:00.0</span></div>
+        <button type="button" id="btn-play" class="play-btn">▶ Play Selection</button>
+        <audio id="audio-el" style="display:none;"></audio>
+        <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
+      </div>
+
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Choose target format:</div>
+        <div class="format-grid" id="format-grid">
+          <button type="button" class="format-btn" data-fmt="mp3">MP3</button>
+          <button type="button" class="format-btn" data-fmt="wav">WAV</button>
+          <button type="button" class="format-btn" data-fmt="m4a">M4A</button>
+          <button type="button" class="format-btn" data-fmt="aac">AAC</button>
+          <button type="button" class="format-btn" data-fmt="ogg">OGG</button>
+          <button type="button" class="format-btn" data-fmt="flac">FLAC</button>
+          <button type="button" class="format-btn" data-fmt="webm">WEBM</button>
+          <button type="button" class="format-btn" data-fmt="wma">WMA</button>
+          <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
+          <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+          <button type="button" class="format-btn" data-fmt="mp2">MP2</button>
+          <button type="button" class="format-btn" data-fmt="caf">CAF</button>
+          <button type="button" class="format-btn" data-fmt="opus">OPUS</button>
+          <button type="button" class="format-btn" data-fmt="amr">AMR</button>
+          <button type="button" class="format-btn" data-fmt="alac">ALAC</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>Bitrate Quality</label>
+          <select id="opt-br">
+            <option value="320k">320 kbps</option>
+            <option value="256k">256 kbps</option>
+            <option value="192k" selected>192 kbps</option>
+            <option value="128k">128 kbps</option>
+            <option value="96k">96 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Speed (<span id="speed-lbl">1.0x</span>)</label>
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label>Volume (<span id="gain-lbl">100%</span>)</label>
+          <input type="range" id="opt-gain" min="50" max="200" step="10" value="100" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-convert" class="convert-btn" disabled>Trim & Convert Now</button>
+      <div id="status-box" class="status-box" role="status"></div>
+      <div id="result-card" class="result-card">
+        <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
+        <audio id="out-player" controls style="width:100%;"></audio>
+        <a id="btn-download" class="download-btn" href="#" download="converted.mp3">Download Converted File</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- AdSense Bottom Slot -->
+
+  <section class="content-section">
+    <h2>Convert FLAC to AC3 Online</h2>
+    <p>Convert your FLAC files to AC3 instantly inside your browser without installing software or waiting for server uploads. Simply drop your FLAC file, set your preferred bitrate, and export clean AC3 audio.</p>
+    <p>You can also trim unwanted parts on the interactive waveform, boost low volume up to 200%, or change speed from 0.5x to 2.0x before saving as AC3.</p>
+    <div class="faq-list"><div class="faq-item"><h3>Does converting FLAC to AC3 reduce audio quality?</h3><p>Selecting 192 kbps or 320 kbps (or a lossless format like WAV/FLAC) keeps your AC3 output crisp and clear for phones, cars, and editing.</p></div><div class="faq-item"><h3>Is it safe to convert FLAC to AC3 here?</h3><p>Yes. Processing runs locally on your device using WebAssembly, so your FLAC file never leaves your computer or phone.</p></div></div>
+    <p style="margin-top:12px;"><strong>Privacy & Security:</strong> All audio and video processing happens 100% locally in your browser—your files are never uploaded to any server.</p>
+  </section>
+
+  <section class="content-section">
+    <h2>Audio Converter & Trimmer Tools</h2>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>Popular FLAC Conversions</h3><a href="flac-to-mp3.html" class="">Convert FLAC to MP3</a><a href="flac-to-wav.html" class="">Convert FLAC to WAV</a><a href="flac-to-m4a.html" class="">Convert FLAC to M4A</a><a href="flac-to-aac.html" class="">Convert FLAC to AAC</a><a href="flac-to-ogg.html" class="">Convert FLAC to OGG</a><a href="flac-to-flac.html" class="">Cut & Edit FLAC</a><a href="flac-to-webm.html" class="">Convert FLAC to WEBM</a><a href="flac-to-wma.html" class="">Convert FLAC to WMA</a></div><div class="tools-col"><h3>More FLAC Formats</h3><a href="flac-to-ac3.html" class="current">Convert FLAC to AC3</a><a href="flac-to-aiff.html" class="">Convert FLAC to AIFF</a><a href="flac-to-mp2.html" class="">Convert FLAC to MP2</a><a href="flac-to-caf.html" class="">Convert FLAC to CAF</a><a href="flac-to-opus.html" class="">Convert FLAC to OPUS</a><a href="flac-to-amr.html" class="">Convert FLAC to AMR</a><a href="flac-to-alac.html" class="">Convert FLAC to ALAC</a></div><div class="tools-col"><h3>Trimmer & Video Tools</h3><a href="mp4-to-mp3.html" class="">Convert MP4 to MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-legal">
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/contact.html">Contact</a>
+    </div>
+    © 2026 Audio Converter Pro
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
