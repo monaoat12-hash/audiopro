@@ -1,0 +1,377 @@
+(function () {
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const btnClear = document.getElementById('btn-clear');
+  const playerCard = document.getElementById('player-card');
+  const metaName = document.getElementById('meta-name');
+  const metaDur = document.getElementById('meta-dur');
+  const trimCanvas = document.getElementById('trim-canvas');
+  const lblStart = document.getElementById('lbl-start');
+  const lblDur = document.getElementById('lbl-dur');
+  const lblEnd = document.getElementById('lbl-end');
+  const btnPlay = document.getElementById('btn-play');
+  const audioEl = document.getElementById('audio-el');
+  const videoEl = document.getElementById('video-el');
+  const formatGrid = document.getElementById('format-grid');
+  const optBr = document.getElementById('opt-br');
+  const optSpeed = document.getElementById('opt-speed');
+  const speedLbl = document.getElementById('speed-lbl');
+  const optGain = document.getElementById('opt-gain');
+  const gainLbl = document.getElementById('gain-lbl');
+  const btnConvert = document.getElementById('btn-convert');
+  const statusBox = document.getElementById('status-box');
+  const resultCard = document.getElementById('result-card');
+  const outInfo = document.getElementById('out-info');
+  const outPlayer = document.getElementById('out-player');
+  const btnDownload = document.getElementById('btn-download');
+
+  const bodyDs = document.body.dataset;
+  const defaultFmt = bodyDs.defaultFmt || 'mp3';
+  if (bodyDs.defaultGain) {
+    optGain.value = bodyDs.defaultGain;
+    gainLbl.textContent = optGain.value + '%';
+  }
+  if (bodyDs.defaultSpeed) {
+    optSpeed.value = bodyDs.defaultSpeed;
+    speedLbl.textContent = optSpeed.value + 'x';
+  }
+
+  const state = {
+    file: null,
+    audioBuffer: null,
+    peaks: [],
+    duration: 0,
+    startSec: 0,
+    endSec: 0,
+    playhead: -1,
+    targetFmt: defaultFmt,
+    mediaUrl: null,
+    outUrl: null,
+    isVideo: false,
+    activeEl: null,
+    ffmpeg: null
+  };
+
+  formatGrid.querySelectorAll('.format-btn').forEach((b) => {
+    b.classList.toggle('selected', b.dataset.fmt === defaultFmt);
+  });
+
+  const setStatus = (t, m) => { statusBox.className = 'status-box ' + t; statusBox.textContent = m; };
+  const fmtTime = (s) => {
+    const tot = Math.max(0, Math.floor(s));
+    const m = String(Math.floor(tot / 60)).padStart(2, '0');
+    const sec = String(tot % 60).padStart(2, '0');
+    const tenths = Math.floor((s - tot) * 10);
+    return `${m}:${sec}.${tenths}`;
+  };
+
+  function drawTrimBar() {
+    const ctx = trimCanvas.getContext('2d');
+    const w = trimCanvas.width, h = trimCanvas.height, pad = 18;
+    ctx.fillStyle = '#060b16';
+    ctx.fillRect(0, 0, w, h);
+
+    const usable = w - 2 * pad, dur = state.duration || 1;
+    const secToX = (s) => pad + (s / dur) * usable;
+
+    if (state.peaks.length) {
+      const mid = h / 2;
+      for (let i = 0; i < state.peaks.length; i++) {
+        const x = pad + (i / state.peaks.length) * usable;
+        const s = (i / state.peaks.length) * dur;
+        ctx.fillStyle = (s >= state.startSec && s <= state.endSec) ? '#38bdf8' : '#334155';
+        const bh = Math.max(3, state.peaks[i] * h * 0.72);
+        ctx.fillRect(x, mid - bh / 2, Math.max(1.5, usable / state.peaks.length - 1), bh);
+      }
+    }
+
+    const lx = secToX(state.startSec), rx = secToX(state.endSec);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillRect(lx, 0, rx - lx, h);
+
+    if (state.playhead >= state.startSec && state.playhead <= state.endSec) {
+      const px = secToX(state.playhead);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+    }
+
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(lx - 6, 4, 12, h - 8);
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(rx - 6, 4, 12, h - 8);
+  }
+
+  function updateLabels() {
+    lblStart.textContent = fmtTime(state.startSec);
+    lblEnd.textContent = fmtTime(state.endSec);
+    lblDur.textContent = `المحدد: ${(state.endSec - state.startSec).toFixed(1)}s`;
+  }
+
+  let activeHandle = 0;
+  trimCanvas.addEventListener('pointerdown', (e) => {
+    const rect = trimCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (trimCanvas.width / rect.width);
+    const pad = 18, usable = trimCanvas.width - 2 * pad, dur = state.duration || 1;
+    const lx = pad + (state.startSec / dur) * usable, rx = pad + (state.endSec / dur) * usable;
+    activeHandle = Math.abs(x - lx) <= Math.abs(x - rx) ? 1 : 2;
+    trimCanvas.setPointerCapture(e.pointerId);
+  });
+
+  trimCanvas.addEventListener('pointermove', (e) => {
+    if (!activeHandle) return;
+    const rect = trimCanvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (trimCanvas.width / rect.width);
+    const pad = 18, usable = trimCanvas.width - 2 * pad, dur = state.duration || 1;
+    const sec = Math.max(0, Math.min(dur, ((x - pad) / usable) * dur));
+    if (activeHandle === 1) {
+      state.startSec = Math.min(sec, state.endSec - 0.3);
+      if (state.activeEl && state.activeEl.paused) state.activeEl.currentTime = state.startSec;
+    } else {
+      state.endSec = Math.max(sec, state.startSec + 0.3);
+    }
+    updateLabels();
+    drawTrimBar();
+  });
+
+  trimCanvas.addEventListener('pointerup', () => { activeHandle = 0; });
+
+  function computePeaks(buffer) {
+    const data = buffer.getChannelData(0), count = 120, step = Math.max(1, Math.floor(data.length / count));
+    const p = [];
+    for (let i = 0; i < count; i++) {
+      let max = 0;
+      for (let j = 0; j < step; j++) {
+        const v = Math.abs(data[i * step + j] || 0);
+        if (v > max) max = v;
+      }
+      p.push(max);
+    }
+    return p;
+  }
+
+  async function loadMedia(file) {
+    state.file = file;
+    state.isVideo = file.type.startsWith('video/');
+    if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
+    state.mediaUrl = URL.createObjectURL(file);
+
+    audioEl.pause(); videoEl.pause();
+    state.activeEl = state.isVideo ? videoEl : audioEl;
+    videoEl.style.display = state.isVideo ? 'block' : 'none';
+    state.activeEl.src = state.mediaUrl;
+
+    await new Promise((res) => { state.activeEl.onloadedmetadata = res; setTimeout(res, 1500); });
+    state.duration = state.activeEl.duration && Number.isFinite(state.activeEl.duration) ? state.activeEl.duration : 10;
+    state.startSec = 0; state.endSec = state.duration; state.playhead = -1; state.peaks = [];
+
+    try {
+      const ab = await file.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const dec = await ctx.decodeAudioData(ab);
+      await ctx.close();
+      state.audioBuffer = dec; state.duration = dec.duration; state.endSec = dec.duration;
+      state.peaks = computePeaks(dec);
+    } catch (_) {}
+
+    metaName.textContent = file.name;
+    metaDur.textContent = state.duration.toFixed(1) + 's';
+    playerCard.classList.add('visible');
+    resultCard.classList.remove('visible');
+    btnConvert.disabled = false;
+    updateLabels(); drawTrimBar();
+    setStatus('success', 'تم تحميل الملف بنجاح. اسحب من الطرفين للتحديد ثم اضغط تحويل.');
+  }
+
+  let rafId = null;
+  function watchPlay() {
+    const el = state.activeEl;
+    if (!el || el.paused) return;
+    state.playhead = el.currentTime;
+    drawTrimBar();
+    if (el.currentTime >= state.endSec) { el.pause(); btnPlay.textContent = '▶ تشغيل الجزء المحدد'; return; }
+    rafId = requestAnimationFrame(watchPlay);
+  }
+
+  btnPlay.addEventListener('click', () => {
+    const el = state.activeEl;
+    if (!el) return;
+    if (!el.paused) {
+      el.pause(); if (rafId) cancelAnimationFrame(rafId); btnPlay.textContent = '▶ تشغيل الجزء المحدد';
+    } else {
+      el.currentTime = state.startSec; el.playbackRate = parseFloat(optSpeed.value) || 1.0;
+      el.play(); btnPlay.textContent = '⏸ إيقاف مؤقت'; watchPlay();
+    }
+  });
+
+  async function toBlobURL(url, mime) {
+    const resp = await fetch(url);
+    const buf = await resp.arrayBuffer();
+    return URL.createObjectURL(new Blob([buf], { type: mime }));
+  }
+
+  async function ensureFFmpeg() {
+    if (state.ffmpeg) return state.ffmpeg;
+    if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) throw new Error('WASM_UNAVAILABLE');
+    const ffmpeg = new window.FFmpegWASM.FFmpeg();
+    const workerURL = await toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript');
+    const baseESM = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+    await ffmpeg.load({
+      classWorkerURL: workerURL,
+      coreURL: await toBlobURL(`${baseESM}/ffmpeg-core.js`, 'text/javascript'),
+      wasmURL: await toBlobURL(`${baseESM}/ffmpeg-core.wasm`, 'application/wasm')
+    });
+    state.ffmpeg = ffmpeg;
+    return ffmpeg;
+  }
+
+  function floatTo16Bit(arr) {
+    const out = new Int16Array(arr.length);
+    for (let i = 0; i < arr.length; i++) {
+      const s = Math.max(-1, Math.min(1, arr[i]));
+      out[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+    }
+    return out;
+  }
+
+  function encodeMp3Fast(buffer, startS, endS, gain, kbps) {
+    const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
+    const sIdx = Math.floor(startS * sr), eIdx = Math.min(buffer.length, Math.floor(endS * sr));
+    const sliceCh = (c) => {
+      const src = buffer.getChannelData(c).subarray(sIdx, eIdx);
+      const scaled = new Float32Array(src.length);
+      for (let i = 0; i < src.length; i++) scaled[i] = Math.max(-1, Math.min(1, src[i] * gain));
+      return floatTo16Bit(scaled);
+    };
+    const left = sliceCh(0), right = ch > 1 ? sliceCh(1) : left;
+    const enc = new window.lamejs.Mp3Encoder(ch, sr, kbps);
+    const chunks = [], block = 1152;
+    for (let i = 0; i < left.length; i += block) {
+      const l = left.subarray(i, i + block);
+      const buf = ch === 1 ? enc.encodeBuffer(l) : enc.encodeBuffer(l, right.subarray(i, i + block));
+      if (buf.length > 0) chunks.push(buf);
+    }
+    const end = enc.flush();
+    if (end.length > 0) chunks.push(end);
+    return new Blob(chunks, { type: 'audio/mp3' });
+  }
+
+  function encodeWavFallback(buffer, startS, endS, gain) {
+    const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
+    const sIdx = Math.floor(startS * sr), eIdx = Math.min(buffer.length, Math.floor(endS * sr));
+    const len = Math.max(1, eIdx - sIdx), dataBytes = len * ch * 2;
+    const ab = new ArrayBuffer(44 + dataBytes), view = new DataView(ab);
+    const ws = (o, str) => { for (let i = 0; i < str.length; i++) view.setUint8(o + i, str.charCodeAt(i)); };
+    ws(0, 'RIFF'); view.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
+    ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, ch, true); view.setUint32(24, sr, true);
+    ws(28, sr * ch * 2, true); view.setUint16(32, ch * 2, true); view.setUint16(34, 16, true);
+    ws(36, 'data'); view.setUint32(40, dataBytes, true);
+    let off = 44;
+    const chans = Array.from({ length: ch }, (_, c) => buffer.getChannelData(c));
+    for (let i = sIdx; i < eIdx; i++) {
+      for (let c = 0; c < ch; c++) {
+        const v = Math.max(-1, Math.min(1, chans[c][i] * gain));
+        view.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+        off += 2;
+      }
+    }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+
+  btnConvert.addEventListener('click', async () => {
+    if (!state.file) return;
+    btnConvert.disabled = true;
+    resultCard.classList.remove('visible');
+    setStatus('info', `جاري قص وتحويل المقطع إلى ${state.targetFmt.toUpperCase()}...`);
+
+    const baseName = state.file.name.replace(/\.[^.]+$/, '');
+    const speed = parseFloat(optSpeed.value) || 1.0;
+    const gain = (parseInt(optGain.value, 10) || 100) / 100;
+    const br = optBr.value, kbps = parseInt(br, 10) || 192;
+
+    try {
+      let outBlob = null, finalExt = state.targetFmt;
+      if (state.targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer && window.lamejs) {
+        outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
+      } else {
+        try {
+          const ff = await ensureFFmpeg();
+          const inExt = state.file.name.split('.').pop() || 'mp3';
+          const inName = 'input.' + inExt, outName = 'output.' + state.targetFmt;
+          await ff.writeFile(inName, new Uint8Array(await state.file.arrayBuffer()));
+
+          const args = ['-y', '-i', inName, '-ss', state.startSec.toFixed(2), '-t', (state.endSec - state.startSec).toFixed(2), '-vn'];
+          const filters = [];
+          if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
+          if (Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
+          if (filters.length) args.push('-af', filters.join(','));
+
+          if (state.targetFmt === 'ogg') args.push('-c:a', 'libvorbis', '-b:a', br);
+          else if (state.targetFmt === 'webm') args.push('-f', 'webm', '-c:a', 'libvorbis', '-b:a', br);
+          else if (state.targetFmt === 'm4a' || state.targetFmt === 'aac') args.push('-c:a', 'aac', '-b:a', br);
+          else if (state.targetFmt === 'wma') args.push('-c:a', 'wmav2', '-b:a', br);
+          else if (!['wav', 'flac', 'aiff'].includes(state.targetFmt)) args.push('-b:a', br);
+
+          args.push(outName);
+          await ff.exec(args);
+          const data = await ff.readFile(outName);
+          try { await ff.deleteFile(inName); await ff.deleteFile(outName); } catch (_) {}
+          if (!data || data.byteLength === 0) throw new Error('EMPTY_OUTPUT');
+          outBlob = new Blob([data.buffer], { type: 'audio/' + state.targetFmt });
+        } catch (wasmErr) {
+          state.ffmpeg = null;
+          if (state.targetFmt === 'mp3' && state.audioBuffer && window.lamejs) {
+            outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
+            finalExt = 'mp3';
+          } else if (state.targetFmt === 'wav' && state.audioBuffer) {
+            outBlob = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
+            finalExt = 'wav';
+          } else {
+            throw wasmErr;
+          }
+        }
+      }
+
+      if (state.outUrl) URL.revokeObjectURL(state.outUrl);
+      state.outUrl = URL.createObjectURL(outBlob);
+      const dlName = `${baseName}_cut.${finalExt}`;
+      btnDownload.href = state.outUrl; btnDownload.download = dlName;
+      outInfo.textContent = `${dlName} • ${(outBlob.size / 1024).toFixed(1)} KB`;
+      if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'].includes(finalExt)) {
+        outPlayer.style.display = 'block'; outPlayer.src = state.outUrl;
+      } else {
+        outPlayer.style.display = 'none';
+      }
+      resultCard.classList.add('visible');
+      setStatus('success', `تم القص والتحويل إلى ${finalExt.toUpperCase()} بنجاح!`);
+    } catch (err) {
+      setStatus('error', 'فشل التحويل لهذه الصيغة: ' + (err.message || 'يرجى تجربة MP3 أو WAV.'));
+    } finally {
+      btnConvert.disabled = false;
+    }
+  });
+
+  formatGrid.addEventListener('click', (e) => {
+    const b = e.target.closest('.format-btn');
+    if (!b) return;
+    state.targetFmt = b.dataset.fmt;
+    formatGrid.querySelectorAll('.format-btn').forEach((x) => x.classList.toggle('selected', x === b));
+  });
+
+  optSpeed.addEventListener('input', () => { speedLbl.textContent = optSpeed.value + 'x'; });
+  optGain.addEventListener('input', () => { gainLbl.textContent = optGain.value + '%'; });
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer && e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', (e) => { if (e.target.files[0]) loadMedia(e.target.files[0]); });
+  btnClear.addEventListener('click', () => {
+    audioEl.pause(); videoEl.pause();
+    state.file = null; fileInput.value = '';
+    playerCard.classList.remove('visible'); resultCard.classList.remove('visible');
+    btnConvert.disabled = true; statusBox.className = 'status-box';
+  });
+})();

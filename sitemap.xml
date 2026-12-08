@@ -4,4 +4,52 @@
     <loc>https://audiopro.monaoat-12.workers.dev/</loc>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/mp4-to-mp3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/m4a-to-mp3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/wav-to-mp3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/ogg-to-mp3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/audio-cutter.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/video-to-audio.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/volume-booster.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/audio-speed.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/mp3-to-wav.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/flac-to-mp3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/mp3-to-aac.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://audiopro.monaoat-12.workers.dev/audio-to-wma.html</loc>
+    <priority>0.8</priority>
+  </url>
 </urlset>

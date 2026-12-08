@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استخراج الصوت من الفيديو أونلاين مجاناً</title>
+  <meta name="description" content="افصل الصوت عن الفيديو (MP4, WebM) واحفظه بصيغة MP3 أو WAV أو AAC." />
+  <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/video-to-audio.html" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+</head>
+<body data-default-fmt="mp3" data-default-gain="100" data-default-speed="1.0">
+  <nav class="navbar">
+    <a class="logo" href="index.html">
+      <span class="logo-badge">PRO</span>
+      <span>محوّل الصوتيات الشامل</span>
+    </a>
+  </nav>
+
+  <!-- ضع كود إعلان AdSense العلوي هنا بعد القبول -->
+
+  <main class="container">
+    <header class="header">
+      <h1>استخراج الصوت من الفيديو أونلاين</h1>
+      <p>افصل الصوت عن أي ملف فيديو واحفظه بالصيغة التي تفضلها بجودة تصل إلى 320kbps</p>
+    </header>
+
+    <section class="body">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="اختر ملفاً صوتياً أو فيديو">
+        <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
+        <div style="font-weight:700;margin-bottom:4px;">اضغط لاختيار ملف صوتي أو فيديو (أو اسحبه وأفلته هنا)</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">يدعم قراءة: MP3 • WAV • M4A • AAC • OGG • FLAC • WMA • WebM • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*" style="display:none;" />
+      </div>
+
+      <div id="player-card" class="card-box">
+        <div class="meta-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span id="meta-name" class="badge">audio.mp3</span>
+            <span id="meta-dur" class="badge">0.0s</span>
+          </div>
+          <button type="button" id="btn-clear" class="clear-btn">إزالة</button>
+        </div>
+
+        <div class="trim-wrap">
+          <canvas id="trim-canvas" width="720" height="76"></canvas>
+        </div>
+        <div class="trim-info">
+          <span id="lbl-start">00:00.0</span>
+          <span id="lbl-dur">المحدد: 0.0s</span>
+          <span id="lbl-end">00:00.0</span>
+        </div>
+
+        <button type="button" id="btn-play" class="play-btn">▶ تشغيل الجزء المحدد</button>
+        <audio id="audio-el" style="display:none;"></audio>
+        <video id="video-el" playsinline style="display:none;width:100%;max-height:190px;border-radius:10px;background:#000;"></video>
+      </div>
+
+      <div>
+        <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);margin-bottom:8px;">اختر الصيغة المطلوبة:</div>
+        <div class="format-grid" id="format-grid">
+          <button type="button" class="format-btn" data-fmt="mp3">MP3</button>
+          <button type="button" class="format-btn" data-fmt="wav">WAV</button>
+          <button type="button" class="format-btn" data-fmt="m4a">M4A</button>
+          <button type="button" class="format-btn" data-fmt="aac">AAC</button>
+          <button type="button" class="format-btn" data-fmt="ogg">OGG</button>
+          <button type="button" class="format-btn" data-fmt="flac">FLAC</button>
+          <button type="button" class="format-btn" data-fmt="webm">WEBM</button>
+          <button type="button" class="format-btn" data-fmt="wma">WMA</button>
+          <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
+          <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="field">
+          <label>الجودة (Bitrate)</label>
+          <select id="opt-br">
+            <option value="320k">320 kbps (أعلى جودة)</option>
+            <option value="256k">256 kbps</option>
+            <option value="192k" selected>192 kbps (ممتاز)</option>
+            <option value="128k">128 kbps</option>
+            <option value="96k">96 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>السرعة (<span id="speed-lbl">1.0x</span>)</label>
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="field">
+          <label>مستوى الصوت (<span id="gain-lbl">100%</span>)</label>
+          <input type="range" id="opt-gain" min="50" max="200" step="10" value="100" />
+        </div>
+      </div>
+
+      <button type="button" id="btn-convert" class="convert-btn" disabled>قص وتحويل المقطع الآن</button>
+
+      <div id="status-box" class="status-box" role="status"></div>
+
+      <div id="result-card" class="result-card">
+        <span id="out-info" style="font-size:0.86rem;font-weight:700;"></span>
+        <audio id="out-player" controls style="width:100%;"></audio>
+        <a id="btn-download" class="download-btn" href="#" download="converted.mp3">تنزيل الملف المحوّل</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ضع كود إعلان AdSense السفلي هنا بعد القبول -->
+
+  <section class="content-section">
+    <h2>عن هذه الأداة</h2>
+    <p>يعمل المحرك على سحب الصوت فقط من الفيديو دون الحاجة لرفع الفيديو على الإنترنت.</p>
+    <p><strong>الخصوصية والأمان:</strong> تتم جميع عمليات المعالجة محلياً على جهازك ولا يتم رفع أي ملف صوتي أو فيديو إلى أي خادم. قد يستخدم الموقع مستقبلاً إعلانات Google AdSense لعرض إعلانات مناسبة مجاناً.</p>
+  </section>
+
+  <section class="content-section">
+    <h2>أدوات تحويل وقص الصوتيات</h2>
+    <div class="tools-footer-grid">
+      <div class="tools-col">
+        <h3>تحويل الصيغ الشائعة</h3>
+        <a href="mp4-to-mp3.html" class="">تحويل الفيديو MP4 إلى MP3 أونلاين</a>
+        <a href="m4a-to-mp3.html" class="">تحويل M4A إلى MP3 أونلاين</a>
+        <a href="wav-to-mp3.html" class="">تحويل WAV إلى MP3 أونلاين</a>
+        <a href="ogg-to-mp3.html" class="">تحويل OGG إلى MP3 أونلاين</a>
+      </div>
+      <div class="tools-col">
+        <h3>القص وتعديل الصوت</h3>
+        <a href="audio-cutter.html" class="">قص الصوت والأغاني أونلاين</a>
+        <a href="video-to-audio.html" class="current">استخراج الصوت من الفيديو أونلاين</a>
+        <a href="volume-booster.html" class="">رفع وتضخيم صوت المقطع أونلاين</a>
+        <a href="audio-speed.html" class="">تغيير سرعة الصوت أونلاين</a>
+      </div>
+      <div class="tools-col">
+        <h3>صيغ الاستوديو والموبايل</h3>
+        <a href="mp3-to-wav.html" class="">تحويل MP3 إلى WAV أونلاين</a>
+        <a href="flac-to-mp3.html" class="">تحويل FLAC إلى MP3 أونلاين</a>
+        <a href="mp3-to-aac.html" class="">تحويل MP3 إلى AAC أونلاين</a>
+        <a href="audio-to-wma.html" class="">تحويل الصوت إلى WMA أونلاين</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    © 2026 محوّل الصوتيات الشامل • جميع الحقوق محفوظة
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
