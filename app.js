@@ -428,28 +428,76 @@
       } else {
         try {
           const ff = await ensureFFmpeg();
-          const inExt = state.file.name.split('.').pop() || 'mp3';
-          const inName = 'input.' + inExt, outName = 'output.' + state.targetFmt;
-          await ff.writeFile(inName, new Uint8Array(await state.file.arrayBuffer()));
+          const buildCodecArgs = (fmt, useNativeVorbis) => {
+            if (fmt === 'ogg') {
+              return useNativeVorbis
+                ? ['-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
+                : ['-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+            }
+            if (fmt === 'webm') {
+              return useNativeVorbis
+                ? ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
+                : ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+            }
+            if (fmt === 'm4a' || fmt === 'aac') return ['-c:a', 'aac', '-b:a', br];
+            if (fmt === 'wma') return ['-c:a', 'wmav2', '-b:a', br];
+            if (!['wav', 'flac', 'aiff'].includes(fmt)) return ['-b:a', br];
+            return [];
+          };
 
-          const args = ['-y', '-i', inName, '-ss', state.startSec.toFixed(2), '-t', (state.endSec - state.startSec).toFixed(2), '-vn'];
-          const filters = [];
-          if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
-          if (Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
-          if (filters.length) args.push('-af', filters.join(','));
+          const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeVorbis) => {
+            const outName = 'output.' + state.targetFmt;
+            await ff.writeFile(inFileName, rawBytes);
+            const args = ['-y', '-i', inFileName];
+            if (trimInsideFF) {
+              args.push('-ss', state.startSec.toFixed(2), '-t', (state.endSec - state.startSec).toFixed(2));
+            }
+            args.push('-vn', '-sn', '-dn');
+            const filters = [];
+            if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
+            if (trimInsideFF && Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
+            if (filters.length) args.push('-af', filters.join(','));
+            args.push(...buildCodecArgs(state.targetFmt, useNativeVorbis), outName);
 
-          if (state.targetFmt === 'ogg') args.push('-c:a', 'libvorbis', '-b:a', br);
-          else if (state.targetFmt === 'webm') args.push('-f', 'webm', '-c:a', 'libvorbis', '-b:a', br);
-          else if (state.targetFmt === 'm4a' || state.targetFmt === 'aac') args.push('-c:a', 'aac', '-b:a', br);
-          else if (state.targetFmt === 'wma') args.push('-c:a', 'wmav2', '-b:a', br);
-          else if (!['wav', 'flac', 'aiff'].includes(state.targetFmt)) args.push('-b:a', br);
+            const exitCode = await ff.exec(args);
+            let data = null;
+            if (exitCode === 0) {
+              data = await ff.readFile(outName);
+            }
+            try { await ff.deleteFile(inFileName); } catch (_) {}
+            try { await ff.deleteFile(outName); } catch (_) {}
+            if (exitCode !== 0 || !data || data.byteLength === 0) {
+              throw new Error('FFMPEG_EXIT_' + exitCode);
+            }
+            return data;
+          };
 
-          args.push(outName);
-          await ff.exec(args);
-          const data = await ff.readFile(outName);
-          try { await ff.deleteFile(inName); await ff.deleteFile(outName); } catch (_) {}
-          if (!data || data.byteLength === 0) throw new Error('EMPTY_OUTPUT');
-          outBlob = new Blob([data.buffer], { type: 'audio/' + state.targetFmt });
+          const inExt = (state.file.name.split('.').pop() || 'mp3').toLowerCase();
+          const rawBytes = new Uint8Array(await state.file.arrayBuffer());
+          let data = null;
+          try {
+            data = await runFF('input.' + inExt, rawBytes, true, false);
+          } catch (firstErr) {
+            if (state.audioBuffer) {
+              const cleanWav = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
+              const wavBytes = new Uint8Array(await cleanWav.arrayBuffer());
+              try {
+                data = await runFF('clean.wav', wavBytes, false, false);
+              } catch (_) {
+                if (state.targetFmt === 'ogg' || state.targetFmt === 'webm') {
+                  data = await runFF('clean.wav', wavBytes, false, true);
+                } else {
+                  throw firstErr;
+                }
+              }
+            } else if (state.targetFmt === 'ogg' || state.targetFmt === 'webm') {
+              data = await runFF('input.' + inExt, rawBytes, true, true);
+            } else {
+              throw firstErr;
+            }
+          }
+          const mimeType = state.targetFmt === 'webm' ? 'audio/webm' : ('audio/' + state.targetFmt);
+          outBlob = new Blob([data.buffer], { type: mimeType });
         } catch (wasmErr) {
           state.ffmpeg = null;
           if (state.targetFmt === 'mp3' && state.audioBuffer && window.lamejs) {
