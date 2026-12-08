@@ -52,9 +52,106 @@
     ffmpeg: null
   };
 
-  formatGrid.querySelectorAll('.format-btn').forEach((b) => {
-    b.classList.toggle('selected', b.dataset.fmt === defaultFmt);
-  });
+  function syncFormatUI(fmt) {
+    state.targetFmt = fmt;
+    formatGrid.querySelectorAll('.format-btn').forEach((b) => {
+      b.classList.toggle('selected', b.dataset.fmt === fmt);
+    });
+  }
+  syncFormatUI(defaultFmt);
+
+  // --- IndexedDB Shared File Transfer Across Subpages ---
+  const DB_NAME = 'audiopro_shared_db';
+  const STORE_NAME = 'pending_file';
+
+  function openSharedDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('NO_IDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveSharedState(overrideFmt) {
+    if (!state.file) return;
+    try {
+      const db = await openSharedDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put({
+          blob: state.file,
+          name: state.file.name,
+          type: state.file.type || 'application/octet-stream',
+          startSec: state.startSec,
+          endSec: state.endSec,
+          targetFmt: overrideFmt || state.targetFmt,
+          br: optBr.value,
+          speed: optSpeed.value,
+          gain: optGain.value,
+          savedAt: Date.now()
+        }, 'current');
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  async function loadSharedState() {
+    try {
+      const db = await openSharedDB();
+      const rec = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('current');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (!rec || !rec.blob) return null;
+      if (Date.now() - (rec.savedAt || 0) > 15 * 60 * 1000) return null;
+      return rec;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function clearSharedState() {
+    try {
+      const db = await openSharedDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete('current');
+        tx.oncomplete = resolve;
+        tx.onerror = resolve;
+      });
+    } catch (_) {}
+  }
+
+  function getCurrentPageName() {
+    let p = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (!p) p = 'index.html';
+    if (!p.endsWith('.html')) p += '.html';
+    return p;
+  }
+
+  function resolveTargetPage(file, targetFmt) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const isVid = file.type.startsWith('video/') || ['mp4', 'mov', 'mkv', 'avi', 'm4v', '3gp'].includes(ext);
+    if (targetFmt === 'wma') return 'audio-to-wma.html';
+    if (isVid) return targetFmt === 'mp3' ? 'mp4-to-mp3.html' : 'video-to-audio.html';
+    if (ext === 'm4a' && targetFmt === 'mp3') return 'm4a-to-mp3.html';
+    if (ext === 'wav' && targetFmt === 'mp3') return 'wav-to-mp3.html';
+    if (ext === 'ogg' && targetFmt === 'mp3') return 'ogg-to-mp3.html';
+    if (ext === 'flac' && targetFmt === 'mp3') return 'flac-to-mp3.html';
+    if (ext === 'mp3' && targetFmt === 'wav') return 'mp3-to-wav.html';
+    if (ext === 'mp3' && targetFmt === 'aac') return 'mp3-to-aac.html';
+    if (ext && ext === targetFmt) return 'audio-cutter.html';
+    return null;
+  }
 
   const setStatus = (t, m) => { statusBox.className = 'status-box ' + t; statusBox.textContent = m; };
   const fmtTime = (s) => {
@@ -134,7 +231,7 @@
     drawTrimBar();
   });
 
-  trimCanvas.addEventListener('pointerup', () => { activeHandle = 0; });
+  trimCanvas.addEventListener('pointerup', () => { activeHandle = 0; saveSharedState(); });
 
   function computePeaks(buffer) {
     const data = buffer.getChannelData(0), count = 120, step = Math.max(1, Math.floor(data.length / count));
@@ -150,7 +247,7 @@
     return p;
   }
 
-  async function loadMedia(file) {
+  async function loadMedia(file, restored) {
     state.file = file;
     state.isVideo = file.type.startsWith('video/');
     if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
@@ -175,13 +272,26 @@
       state.peaks = computePeaks(dec);
     } catch (_) {}
 
+    if (restored && typeof restored.startSec === 'number' && typeof restored.endSec === 'number') {
+      if (restored.endSec > restored.startSec && restored.endSec <= state.duration + 0.5) {
+        state.startSec = Math.max(0, restored.startSec);
+        state.endSec = Math.min(state.duration, restored.endSec);
+      }
+    }
+
     metaName.textContent = file.name;
     metaDur.textContent = state.duration.toFixed(1) + 's';
     playerCard.classList.add('visible');
     resultCard.classList.remove('visible');
     btnConvert.disabled = false;
     updateLabels(); drawTrimBar();
-    setStatus('success', 'تم تحميل الملف بنجاح. اسحب من الطرفين للتحديد ثم اضغط تحويل.');
+
+    if (restored) {
+      setStatus('success', 'تم نقل الملف تلقائياً إلى هذه الأداة. اضغط تحويل الآن.');
+    } else {
+      await saveSharedState();
+      setStatus('success', 'تم تحميل الملف بنجاح. اختر الصيغة المطلوبة أو اسحب للتحديد ثم اضغط تحويل.');
+    }
   }
 
   let rafId = null;
@@ -266,7 +376,7 @@
     ws(0, 'RIFF'); view.setUint32(4, 36 + dataBytes, true); ws(8, 'WAVE');
     ws(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
     view.setUint16(22, ch, true); view.setUint32(24, sr, true);
-    ws(28, sr * ch * 2, true); view.setUint16(32, ch * 2, true); view.setUint16(34, 16, true);
+    view.setUint32(28, sr * ch * 2, true); view.setUint16(32, ch * 2, true); view.setUint16(34, 16, true);
     ws(36, 'data'); view.setUint32(40, dataBytes, true);
     let off = 44;
     const chans = Array.from({ length: ch }, (_, c) => buffer.getChannelData(c));
@@ -353,25 +463,69 @@
     }
   });
 
-  formatGrid.addEventListener('click', (e) => {
+  formatGrid.addEventListener('click', async (e) => {
     const b = e.target.closest('.format-btn');
     if (!b) return;
-    state.targetFmt = b.dataset.fmt;
-    formatGrid.querySelectorAll('.format-btn').forEach((x) => x.classList.toggle('selected', x === b));
+    const fmt = b.dataset.fmt;
+    syncFormatUI(fmt);
+
+    if (state.file) {
+      const targetPage = resolveTargetPage(state.file, fmt);
+      const currentPage = getCurrentPageName();
+      if (targetPage && targetPage !== currentPage) {
+        setStatus('info', `جاري نقلك مع ملفك إلى أداة التحويل إلى ${fmt.toUpperCase()}...`);
+        await saveSharedState(fmt);
+        window.location.href = targetPage;
+      }
+    }
   });
 
-  optSpeed.addEventListener('input', () => { speedLbl.textContent = optSpeed.value + 'x'; });
-  optGain.addEventListener('input', () => { gainLbl.textContent = optGain.value + '%'; });
+  // Preserve uploaded file when clicking any footer tool link
+  document.querySelectorAll('.tools-footer-grid a').forEach((link) => {
+    link.addEventListener('click', async (e) => {
+      if (!state.file) return;
+      const href = link.getAttribute('href');
+      if (!href || href === getCurrentPageName()) return;
+      e.preventDefault();
+      await saveSharedState();
+      window.location.href = href;
+    });
+  });
+
+  optSpeed.addEventListener('input', () => { speedLbl.textContent = optSpeed.value + 'x'; saveSharedState(); });
+  optGain.addEventListener('input', () => { gainLbl.textContent = optGain.value + '%'; saveSharedState(); });
+  optBr.addEventListener('change', () => { saveSharedState(); });
 
   dropzone.addEventListener('click', () => fileInput.click());
   dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
   dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
   dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer && e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]); });
   fileInput.addEventListener('change', (e) => { if (e.target.files[0]) loadMedia(e.target.files[0]); });
-  btnClear.addEventListener('click', () => {
+  btnClear.addEventListener('click', async () => {
     audioEl.pause(); videoEl.pause();
     state.file = null; fileInput.value = '';
     playerCard.classList.remove('visible'); resultCard.classList.remove('visible');
     btnConvert.disabled = true; statusBox.className = 'status-box';
+    await clearSharedState();
   });
+
+  // Auto-restore file transferred from another subpage
+  (async function initRestore() {
+    const rec = await loadSharedState();
+    if (!rec) return;
+    if (rec.br) optBr.value = rec.br;
+    if (rec.speed && !bodyDs.defaultSpeed) {
+      optSpeed.value = rec.speed;
+      speedLbl.textContent = optSpeed.value + 'x';
+    }
+    if (rec.gain && !bodyDs.defaultGain) {
+      optGain.value = rec.gain;
+      gainLbl.textContent = optGain.value + '%';
+    }
+    if (rec.targetFmt && getCurrentPageName() === 'video-to-audio.html') {
+      syncFormatUI(rec.targetFmt);
+    }
+    const restoredFile = new File([rec.blob], rec.name || 'audio.mp3', { type: rec.type || 'audio/mpeg' });
+    loadMedia(restoredFile, rec);
+  })();
 })();
