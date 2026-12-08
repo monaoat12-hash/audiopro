@@ -31,8 +31,8 @@
       <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="اختر ملفاً صوتياً أو فيديو">
         <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
         <div style="font-weight:700;margin-bottom:4px;">اضغط لاختيار ملف صوتي أو فيديو (أو اسحبه وأفلته هنا)</div>
-        <div style="font-size:0.82rem;color:var(--text-muted);">يدعم قراءة: MP3 • WAV • M4A • AAC • OGG • FLAC • WMA • WebM • AC3 • AIFF • MP4</div>
-        <input type="file" id="file-input" accept="audio/*,video/*" style="display:none;" />
+        <div style="font-size:0.82rem;color:var(--text-muted);">يدعم: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
+        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
       </div>
 
       <div id="player-card" class="card-box">
@@ -71,6 +71,11 @@
           <button type="button" class="format-btn" data-fmt="wma">WMA</button>
           <button type="button" class="format-btn" data-fmt="ac3">AC3</button>
           <button type="button" class="format-btn" data-fmt="aiff">AIFF</button>
+          <button type="button" class="format-btn" data-fmt="mp2">MP2</button>
+          <button type="button" class="format-btn" data-fmt="caf">CAF</button>
+          <button type="button" class="format-btn" data-fmt="opus">OPUS</button>
+          <button type="button" class="format-btn" data-fmt="amr">AMR</button>
+          <button type="button" class="format-btn" data-fmt="alac">ALAC</button>
         </div>
       </div>
 
@@ -125,14 +130,19 @@
           <a href="aac-to-m4a.html" class="">تحويل AAC إلى M4A</a>
           <a href="aac-to-aac.html" class="">قص وتعديل AAC</a>
           <a href="aac-to-ogg.html" class="">تحويل AAC إلى OGG</a>
+          <a href="aac-to-flac.html" class="current">تحويل AAC إلى FLAC</a>
+          <a href="aac-to-webm.html" class="">تحويل AAC إلى WEBM</a>
+          <a href="aac-to-wma.html" class="">تحويل AAC إلى WMA</a>
       </div>
       <div class="tools-col">
         <h3>تحويلات AAC الإضافية</h3>
-        <a href="aac-to-flac.html" class="active-tool">تحويل AAC إلى FLAC</a>
-          <a href="aac-to-webm.html" class="">تحويل AAC إلى WEBM</a>
-          <a href="aac-to-wma.html" class="">تحويل AAC إلى WMA</a>
-          <a href="aac-to-ac3.html" class="">تحويل AAC إلى AC3</a>
+        <a href="aac-to-ac3.html" class="">تحويل AAC إلى AC3</a>
           <a href="aac-to-aiff.html" class="">تحويل AAC إلى AIFF</a>
+          <a href="aac-to-mp2.html" class="">تحويل AAC إلى MP2</a>
+          <a href="aac-to-caf.html" class="">تحويل AAC إلى CAF</a>
+          <a href="aac-to-opus.html" class="">تحويل AAC إلى OPUS</a>
+          <a href="aac-to-amr.html" class="">تحويل AAC إلى AMR</a>
+          <a href="aac-to-alac.html" class="">تحويل AAC إلى ALAC</a>
       </div>
       <div class="tools-col">
         <h3>أدوات القص والفيديو</h3>

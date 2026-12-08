@@ -138,7 +138,7 @@
     return p;
   }
 
-  const KNOWN_FMTS = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'webm', 'wma', 'ac3', 'aiff']);
+  const KNOWN_FMTS = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'webm', 'wma', 'ac3', 'aiff', 'mp2', 'caf', 'opus', 'amr', 'alac']);
   const MIME_TO_FMT = {
     'audio/mpeg': 'mp3', 'audio/mp3': 'mp3',
     'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav',
@@ -149,7 +149,7 @@
     'audio/webm': 'webm', 'video/webm': 'webm',
     'audio/x-ms-wma': 'wma',
     'audio/ac3': 'ac3',
-    'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff'
+    'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff', 'audio/mp2': 'mp2', 'audio/x-caf': 'caf', 'audio/opus': 'opus', 'audio/amr': 'amr'
   };
 
   function detectSourceFmt(file) {
@@ -365,6 +365,54 @@
     return out;
   }
 
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) return resolve();
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('SCRIPT_LOAD_FAILED'));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function encodeAmrBlob(buffer, startS, endS, gain) {
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/benz-amr-recorder@latest/BenzAMRRecorder.min.js');
+    if (!window.BenzAMRRecorder) throw new Error('AMR_ENCODER_UNAVAILABLE');
+    const wavBlob = encodeWavFallback(buffer, startS, endS, gain);
+    const amr = new window.BenzAMRRecorder();
+    await amr.initWithBlob(wavBlob);
+    const out = amr.getBlob();
+    if (!out || out.size === 0) throw new Error('AMR_EMPTY');
+    return out;
+  }
+
+  async function encodeOpusMediaRecorder(buffer, startS, endS, gain, speed) {
+    const mime = MediaRecorder.isTypeSupported('audio/ogg;codecs=opus')
+      ? 'audio/ogg;codecs=opus'
+      : (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '');
+    if (!mime) throw new Error('OPUS_NOT_SUPPORTED');
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const dest = ctx.createMediaStreamDestination();
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.playbackRate.value = speed;
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g);
+    g.connect(dest);
+    const rec = new MediaRecorder(dest.stream, { mimeType: mime });
+    const chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    const done = new Promise((res) => { rec.onstop = () => res(new Blob(chunks, { type: mime })); });
+    const dur = Math.max(0.2, (endS - startS) / speed);
+    rec.start();
+    src.start(0, startS, endS - startS);
+    setTimeout(() => { try { rec.stop(); src.stop(); } catch (_) {} ctx.close().catch(() => {}); }, dur * 1000 + 180);
+    return done;
+  }
+
   function encodeMp3Fast(buffer, startS, endS, gain, kbps) {
     const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
     const sIdx = Math.floor(startS * sr), eIdx = Math.min(buffer.length, Math.floor(endS * sr));
@@ -423,7 +471,9 @@
 
     try {
       let outBlob = null, finalExt = state.targetFmt;
-      if (state.targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer && window.lamejs) {
+      if (state.targetFmt === 'amr' && state.audioBuffer) {
+        outBlob = await encodeAmrBlob(state.audioBuffer, state.startSec, state.endSec, gain);
+      } else if (state.targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer && window.lamejs) {
         outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
       } else {
         try {
@@ -441,12 +491,16 @@
             }
             if (fmt === 'm4a' || fmt === 'aac') return ['-c:a', 'aac', '-b:a', br];
             if (fmt === 'wma') return ['-c:a', 'wmav2', '-b:a', br];
+            if (fmt === 'mp2') return ['-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
+            if (fmt === 'caf') return ['-f', 'caf', '-c:a', 'pcm_s16be'];
+            if (fmt === 'alac') return ['-f', 'mp4', '-c:a', 'alac'];
+            if (fmt === 'opus') return ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br];
             if (!['wav', 'flac', 'aiff'].includes(fmt)) return ['-b:a', br];
             return [];
           };
 
           const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeVorbis) => {
-            const outName = 'output.' + state.targetFmt;
+            const outName = state.targetFmt === 'alac' ? 'output.m4a' : ('output.' + state.targetFmt);
             await ff.writeFile(inFileName, rawBytes);
             const args = ['-y', '-i', inFileName];
             if (trimInsideFF) {
@@ -500,7 +554,13 @@
           outBlob = new Blob([data.buffer], { type: mimeType });
         } catch (wasmErr) {
           state.ffmpeg = null;
-          if (state.targetFmt === 'mp3' && state.audioBuffer && window.lamejs) {
+          if (state.targetFmt === 'opus' && state.audioBuffer && window.MediaRecorder) {
+            outBlob = await encodeOpusMediaRecorder(state.audioBuffer, state.startSec, state.endSec, gain, speed);
+            finalExt = 'opus';
+          } else if (state.targetFmt === 'amr' && state.audioBuffer) {
+            outBlob = await encodeAmrBlob(state.audioBuffer, state.startSec, state.endSec, gain);
+            finalExt = 'amr';
+          } else if (state.targetFmt === 'mp3' && state.audioBuffer && window.lamejs) {
             outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
             finalExt = 'mp3';
           } else if (state.targetFmt === 'wav' && state.audioBuffer) {
@@ -514,7 +574,8 @@
 
       if (state.outUrl) URL.revokeObjectURL(state.outUrl);
       state.outUrl = URL.createObjectURL(outBlob);
-      const dlName = `${baseName}_cut.${finalExt}`;
+      const dlExt = finalExt === 'alac' ? 'm4a' : finalExt;
+      const dlName = `${baseName}_cut.${dlExt}`;
       btnDownload.href = state.outUrl; btnDownload.download = dlName;
       outInfo.textContent = `${dlName} • ${(outBlob.size / 1024).toFixed(1)} KB`;
       if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'].includes(finalExt)) {
