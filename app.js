@@ -138,18 +138,35 @@
     return p;
   }
 
-  function resolveTargetPage(file, targetFmt) {
+  const KNOWN_FMTS = new Set(['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'webm', 'wma', 'ac3', 'aiff']);
+  const MIME_TO_FMT = {
+    'audio/mpeg': 'mp3', 'audio/mp3': 'mp3',
+    'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav',
+    'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a',
+    'audio/aac': 'aac', 'audio/aacp': 'aac',
+    'audio/ogg': 'ogg', 'application/ogg': 'ogg',
+    'audio/flac': 'flac', 'audio/x-flac': 'flac',
+    'audio/webm': 'webm', 'video/webm': 'webm',
+    'audio/x-ms-wma': 'wma',
+    'audio/ac3': 'ac3',
+    'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff'
+  };
+
+  function detectSourceFmt(file) {
     const ext = (file.name.split('.').pop() || '').toLowerCase();
-    const isVid = file.type.startsWith('video/') || ['mp4', 'mov', 'mkv', 'avi', 'm4v', '3gp'].includes(ext);
-    if (targetFmt === 'wma') return 'audio-to-wma.html';
+    if (KNOWN_FMTS.has(ext)) return ext;
+    if (file.type && MIME_TO_FMT[file.type.toLowerCase()]) return MIME_TO_FMT[file.type.toLowerCase()];
+    return null;
+  }
+
+  function resolveTargetPage(file, targetFmt) {
+    const srcFmt = detectSourceFmt(file);
+    if (srcFmt && KNOWN_FMTS.has(targetFmt)) {
+      return `${srcFmt}-to-${targetFmt}.html`;
+    }
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const isVid = file.type.startsWith('video/') || ['mp4', 'mov', 'mkv', 'avi', 'm4v'].includes(ext);
     if (isVid) return targetFmt === 'mp3' ? 'mp4-to-mp3.html' : 'video-to-audio.html';
-    if (ext === 'm4a' && targetFmt === 'mp3') return 'm4a-to-mp3.html';
-    if (ext === 'wav' && targetFmt === 'mp3') return 'wav-to-mp3.html';
-    if (ext === 'ogg' && targetFmt === 'mp3') return 'ogg-to-mp3.html';
-    if (ext === 'flac' && targetFmt === 'mp3') return 'flac-to-mp3.html';
-    if (ext === 'mp3' && targetFmt === 'wav') return 'mp3-to-wav.html';
-    if (ext === 'mp3' && targetFmt === 'aac') return 'mp3-to-aac.html';
-    if (ext && ext === targetFmt) return 'audio-cutter.html';
     return null;
   }
 
@@ -290,7 +307,10 @@
       setStatus('success', 'تم نقل الملف تلقائياً إلى هذه الأداة. اضغط تحويل الآن.');
     } else {
       await saveSharedState();
-      setStatus('success', 'تم تحميل الملف بنجاح. اختر الصيغة المطلوبة أو اسحب للتحديد ثم اضغط تحويل.');
+      const detected = detectSourceFmt(file);
+      setStatus('success', detected
+        ? `تم التعرف على صيغة الملف (${detected.toUpperCase()}). اضغط على الصيغة المطلوبة للانتقال والتحويل.`
+        : 'تم تحميل الملف. اختر الصيغة المطلوبة ثم اضغط تحويل.');
     }
   }
 

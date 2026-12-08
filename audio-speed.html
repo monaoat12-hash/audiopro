@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تسريع وتبطيء الصوت أونلاين مجاناً</title>
-  <meta name="description" content="غيّر سرعة تشغيل المقطع الصوتي (0.5x إلى 2.0x) واحفظه كملف جديد." />
+  <title>تغيير سرعة الصوت أونلاين مجاناً | تسريع وتبطيء الصوت</title>
+  <meta name="description" content="سرّع أو بطّئ أي ملف صوتي أونلاين من 0.5x إلى 2.0x مجاناً وبدون فقدان الجودة." />
+  <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
   <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/audio-speed.html" />
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 </head>
-<body data-default-fmt="mp3" data-default-gain="100" data-default-speed="1.2">
+<body data-default-fmt="mp3" data-default-gain="100" data-default-speed="1.3">
   <nav class="navbar">
     <a class="logo" href="index.html">
       <span class="logo-badge">PRO</span>
@@ -23,14 +24,14 @@
   <main class="container">
     <header class="header">
       <h1>تغيير سرعة الصوت أونلاين</h1>
-      <p>سرّع المحاضرات أو بطّئ المقاطع الصوتية واحفظ النتيجة فوراً بصيغة MP3</p>
+      <p>تحكم في سرعة تشغيل الصوت وتسريعه أو تبطيئه بسهولة مع حفظ المقطع المعدّل</p>
     </header>
 
     <section class="body">
       <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="اختر ملفاً صوتياً أو فيديو">
         <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
         <div style="font-weight:700;margin-bottom:4px;">اضغط لاختيار ملف صوتي أو فيديو (أو اسحبه وأفلته هنا)</div>
-        <div style="font-size:0.82rem;color:var(--text-muted);">يدعم قراءة: MP3 • WAV • M4A • AAC • OGG • FLAC • WMA • WebM • MP4</div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">يدعم قراءة: MP3 • WAV • M4A • AAC • OGG • FLAC • WMA • WebM • AC3 • AIFF • MP4</div>
         <input type="file" id="file-input" accept="audio/*,video/*" style="display:none;" />
       </div>
 
@@ -86,7 +87,7 @@
         </div>
         <div class="field">
           <label>السرعة (<span id="speed-lbl">1.0x</span>)</label>
-          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
+          <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.3" />
         </div>
         <div class="field">
           <label>مستوى الصوت (<span id="gain-lbl">100%</span>)</label>
@@ -110,7 +111,7 @@
 
   <section class="content-section">
     <h2>عن هذه الأداة</h2>
-    <p>تحكم دقيق بسرعة الصوت من 0.5x إلى 2.0x مع معاينة فورية قبل التحويل والحفظ.</p>
+    <p>عدّل سرعة المقاطع الصوتية والدروس والبودكاست من نصف السرعة حتى ضعفها مباشرة في متصفحك.</p>
     <p><strong>الخصوصية والأمان:</strong> تتم جميع عمليات المعالجة محلياً على جهازك ولا يتم رفع أي ملف صوتي أو فيديو إلى أي خادم. قد يستخدم الموقع مستقبلاً إعلانات Google AdSense لعرض إعلانات مناسبة مجاناً.</p>
   </section>
 
@@ -120,23 +121,26 @@
       <div class="tools-col">
         <h3>تحويل الصيغ الشائعة</h3>
         <a href="mp4-to-mp3.html" class="">تحويل الفيديو MP4 إلى MP3 أونلاين</a>
-        <a href="m4a-to-mp3.html" class="">تحويل M4A إلى MP3 أونلاين</a>
-        <a href="wav-to-mp3.html" class="">تحويل WAV إلى MP3 أونلاين</a>
-        <a href="ogg-to-mp3.html" class="">تحويل OGG إلى MP3 أونلاين</a>
+          <a href="m4a-to-mp3.html" class="">تحويل M4A إلى MP3 أونلاين</a>
+          <a href="wav-to-mp3.html" class="">تحويل WAV إلى MP3 أونلاين</a>
+          <a href="ogg-to-mp3.html" class="">تحويل OGG إلى MP3 أونلاين</a>
+          <a href="flac-to-mp3.html" class="">تحويل FLAC إلى MP3 أونلاين</a>
       </div>
       <div class="tools-col">
         <h3>القص وتعديل الصوت</h3>
         <a href="audio-cutter.html" class="">قص الصوت والأغاني أونلاين</a>
-        <a href="video-to-audio.html" class="">استخراج الصوت من الفيديو أونلاين</a>
-        <a href="volume-booster.html" class="">رفع وتضخيم صوت المقطع أونلاين</a>
-        <a href="audio-speed.html" class="current">تغيير سرعة الصوت أونلاين</a>
+          <a href="video-to-audio.html" class="">استخراج الصوت من الفيديو أونلاين</a>
+          <a href="volume-booster.html" class="">رفع وتضخيم صوت المقطع أونلاين</a>
+          <a href="audio-speed.html" class="active-tool">تغيير سرعة الصوت أونلاين</a>
+          <a href="audio-to-wma.html" class="">تحويل الصوت إلى WMA أونلاين</a>
       </div>
       <div class="tools-col">
-        <h3>صيغ الاستوديو والموبايل</h3>
+        <h3>تحويلات MP3</h3>
         <a href="mp3-to-wav.html" class="">تحويل MP3 إلى WAV أونلاين</a>
-        <a href="flac-to-mp3.html" class="">تحويل FLAC إلى MP3 أونلاين</a>
-        <a href="mp3-to-aac.html" class="">تحويل MP3 إلى AAC أونلاين</a>
-        <a href="audio-to-wma.html" class="">تحويل الصوت إلى WMA أونلاين</a>
+          <a href="mp3-to-aac.html" class="">تحويل MP3 إلى AAC أونلاين</a>
+          <a href="mp3-to-m4a.html" class="">تحويل MP3 إلى M4A أونلاين</a>
+          <a href="mp3-to-ogg.html" class="">تحويل MP3 إلى OGG أونلاين</a>
+          <a href="mp3-to-flac.html" class="">تحويل MP3 إلى FLAC أونلاين</a>
       </div>
     </div>
   </section>
