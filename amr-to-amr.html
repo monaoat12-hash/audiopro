@@ -6,6 +6,15 @@
   <title>قص وتعديل ملفات AMR أونلاين مجاناً | تغيير الجودة والسرعة</title>
   <meta name="description" content="اقطع ملفات AMR (Adaptive Multi-Rate) أونلاين مجاناً عبر المتصفح مع تضخيم الصوت وتغيير السرعة ومعدل البت." />
   <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="قص وتعديل ملفات AMR أونلاين مجاناً | تغيير الجودة والسرعة" />
+  <meta property="og:description" content="اقطع ملفات AMR (Adaptive Multi-Rate) أونلاين مجاناً عبر المتصفح مع تضخيم الصوت وتغيير السرعة ومعدل البت." />
+  <meta property="og:url" content="https://audiopro.monaoat-12.workers.dev/amr-to-amr.html" />
+  <meta property="og:locale" content="ar_IQ" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="قص وتعديل ملفات AMR أونلاين مجاناً | تغيير الجودة والسرعة" />
+  <meta name="twitter:description" content="اقطع ملفات AMR (Adaptive Multi-Rate) أونلاين مجاناً عبر المتصفح مع تضخيم الصوت وتغيير السرعة ومعدل البت." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/amr-to-amr.html" />
   <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/amr-to-amr.html" />
   <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/amr-to-amr.html" />
@@ -13,14 +22,15 @@
   <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/amr-to-amr.html" />
   <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/amr-to-amr.html" />
   <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/amr-to-amr.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كم يبلغ حجم الدقيقة الواحدة بصيغة AMR بعد القص؟", "acceptedAnswer": {"@type": "Answer", "text": "يبلغ الحجم التقريبي للدقيقة الواحدة حوالي ~0.09 MB ويعتمد ذلك على معدل البت (Bitrate) الذي تختاره من الإعدادات."}}, {"@type": "Question", "name": "هل يؤثر قص ملف AMR على نقاء الصوت؟", "acceptedAnswer": {"@type": "Answer", "text": "عند اختيار أعلى معدل بت متاح (مثل 320 kbps أو التصدير غير المضغوط) يظل الصوت واضحاً ونقياً جداً."}}, {"@type": "Question", "name": "هل يعمل محرر AMR على الآيفون والأندرويد؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، يعمل مباشرة على Safari وChrome دون الحاجة لتنزيل أي تطبيق، والأجهزة الداعمة لـ AMR تشمل مسجلات المكالمات على أندرويد والهواتف الكلاسيكية."}}, {"@type": "Question", "name": "هل تُرفع ملفات AMR إلى خادم خارجي؟", "acceptedAnswer": {"@type": "Answer", "text": "لا أبداً، كل المعالجة تتم داخل متصفحك محلياً عبر WebAssembly."}}]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://audiopro.monaoat-12.workers.dev/"}, {"@type": "ListItem", "position": 2, "name": "قص وتعديل صوتيات AMR أونلاين", "item": "https://audiopro.monaoat-12.workers.dev/amr-to-amr.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كم يبلغ حجم الدقيقة الواحدة بصيغة AMR بعد القص؟", "acceptedAnswer": {"@type": "Answer", "text": "يبلغ الحجم التقريبي للدقيقة الواحدة ~0.09 MB ويعتمد ذلك على معدل البت (Bitrate) الذي تختاره من الإعدادات."}}, {"@type": "Question", "name": "هل يؤثر قص ملف AMR على نقاء الصوت؟", "acceptedAnswer": {"@type": "Answer", "text": "عند اختيار أعلى معدل بت متاح (مثل 320 kbps أو التصدير غير المضغوط) يظل الصوت واضحاً ونقياً جداً."}}, {"@type": "Question", "name": "هل يعمل محرر AMR على الآيفون والأندرويد؟", "acceptedAnswer": {"@type": "Answer", "text": "نعم، يعمل مباشرة على Safari وChrome دون الحاجة لتنزيل أي تطبيق، والأجهزة الداعمة لـ AMR تشمل مسجلات المكالمات على أندرويد والهواتف الكلاسيكية."}}, {"@type": "Question", "name": "هل تُرفع ملفات AMR إلى خادم خارجي؟", "acceptedAnswer": {"@type": "Answer", "text": "لا أبداً، كل المعالجة تتم داخل متصفحك محلياً عبر WebAssembly."}}]}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js" defer></script>
 </head>
 <body data-default-fmt="amr" data-default-gain="100" data-default-speed="1.0">
   <nav class="navbar">
-    <a class="logo" href="/index.html">
+    <a class="logo" href="/">
       <span class="logo-badge">PRO</span>
       <span>محوّل الصوتيات الشامل</span>
     </a>
@@ -120,13 +130,13 @@
             <tr><td>المطور وسنة الإطلاق</td><td>3GPP (1999)</td></tr>
             <tr><td>معدل البت والتردد</td><td>4.75–12.2 kbps • 8 kHz (Mono)</td></tr>
             <tr><td>الحجم التقريبي (دقيقة)</td><td>~0.09 MB</td></tr>
-            <tr><td>أبرز الأجهزة الداعمة</td><td>مسجلات المكالمات على أندرويد والهواتف الكلاسيكية</td></tr></table><h3>خطوات التنفيذ</h3><ol class="seo-steps"><li>اضغط على منطقة الرفع واختر ملف AMR من هاتفك أو حاسوبك.</li><li>حدد الجزء المطلوب بالثانية من شريط الموجة الصوتية واستمع له بالمعاينة.</li><li>اضبط الجودة والسرعة ومستوى الصوت ثم اضغط «قص وتحويل المقطع الآن».</li></ol><h3>الأسئلة الشائعة</h3><div class="faq-list"><div class="faq-item"><h3>كم يبلغ حجم الدقيقة الواحدة بصيغة AMR بعد القص؟</h3><p>يبلغ الحجم التقريبي للدقيقة الواحدة حوالي ~0.09 MB ويعتمد ذلك على معدل البت (Bitrate) الذي تختاره من الإعدادات.</p></div><div class="faq-item"><h3>هل يؤثر قص ملف AMR على نقاء الصوت؟</h3><p>عند اختيار أعلى معدل بت متاح (مثل 320 kbps أو التصدير غير المضغوط) يظل الصوت واضحاً ونقياً جداً.</p></div><div class="faq-item"><h3>هل يعمل محرر AMR على الآيفون والأندرويد؟</h3><p>نعم، يعمل مباشرة على Safari وChrome دون الحاجة لتنزيل أي تطبيق، والأجهزة الداعمة لـ AMR تشمل مسجلات المكالمات على أندرويد والهواتف الكلاسيكية.</p></div><div class="faq-item"><h3>هل تُرفع ملفات AMR إلى خادم خارجي؟</h3><p>لا أبداً، كل المعالجة تتم داخل متصفحك محلياً عبر WebAssembly.</p></div></div>
+            <tr><td>أبرز الأجهزة الداعمة</td><td>مسجلات المكالمات على أندرويد والهواتف الكلاسيكية</td></tr></table><h3>خطوات التنفيذ</h3><ol class="seo-steps"><li>اضغط على منطقة الرفع واختر ملف AMR من هاتفك أو حاسوبك.</li><li>حدد الجزء المطلوب بالثانية من شريط الموجة الصوتية واستمع له بالمعاينة.</li><li>اضبط الجودة والسرعة ومستوى الصوت ثم اضغط «قص وتحويل المقطع الآن».</li></ol><h3>الأسئلة الشائعة</h3><div class="faq-list"><div class="faq-item"><h3>كم يبلغ حجم الدقيقة الواحدة بصيغة AMR بعد القص؟</h3><p>يبلغ الحجم التقريبي للدقيقة الواحدة ~0.09 MB ويعتمد ذلك على معدل البت (Bitrate) الذي تختاره من الإعدادات.</p></div><div class="faq-item"><h3>هل يؤثر قص ملف AMR على نقاء الصوت؟</h3><p>عند اختيار أعلى معدل بت متاح (مثل 320 kbps أو التصدير غير المضغوط) يظل الصوت واضحاً ونقياً جداً.</p></div><div class="faq-item"><h3>هل يعمل محرر AMR على الآيفون والأندرويد؟</h3><p>نعم، يعمل مباشرة على Safari وChrome دون الحاجة لتنزيل أي تطبيق، والأجهزة الداعمة لـ AMR تشمل مسجلات المكالمات على أندرويد والهواتف الكلاسيكية.</p></div><div class="faq-item"><h3>هل تُرفع ملفات AMR إلى خادم خارجي؟</h3><p>لا أبداً، كل المعالجة تتم داخل متصفحك محلياً عبر WebAssembly.</p></div></div>
     <p style="margin-top:12px;"><strong>الخصوصية والأمان:</strong> تتم جميع عمليات المعالجة محلياً على جهازك ولا يتم رفع أي ملف صوتي أو فيديو إلى أي خادم.</p>
   </section>
 
   <section class="content-section">
     <h2>أدوات تحويل وقص الصوتيات</h2>
-    <div class="tools-footer-grid"><div class="tools-col"><h3>تحويلات AMR الشائعة</h3><a href="amr-to-mp3.html" class="">تحويل AMR إلى MP3</a><a href="amr-to-wav.html" class="">تحويل AMR إلى WAV</a><a href="amr-to-m4a.html" class="">تحويل AMR إلى M4A</a><a href="amr-to-aac.html" class="">تحويل AMR إلى AAC</a><a href="amr-to-ogg.html" class="">تحويل AMR إلى OGG</a><a href="amr-to-flac.html" class="">تحويل AMR إلى FLAC</a><a href="amr-to-webm.html" class="">تحويل AMR إلى WEBM</a><a href="amr-to-wma.html" class="">تحويل AMR إلى WMA</a></div><div class="tools-col"><h3>تحويلات AMR الإضافية</h3><a href="amr-to-ac3.html" class="">تحويل AMR إلى AC3</a><a href="amr-to-aiff.html" class="">تحويل AMR إلى AIFF</a><a href="amr-to-mp2.html" class="">تحويل AMR إلى MP2</a><a href="amr-to-caf.html" class="">تحويل AMR إلى CAF</a><a href="amr-to-opus.html" class="">تحويل AMR إلى OPUS</a><a href="amr-to-amr.html" class="current">قص وتعديل AMR</a><a href="amr-to-alac.html" class="">تحويل AMR إلى ALAC</a></div><div class="tools-col"><h3>أدوات القص والفيديو</h3><a href="mp4-to-mp3.html" class="">تحويل MP4 إلى MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>تحويلات AMR الشائعة</h3><a href="amr-to-mp3.html" class="">تحويل AMR إلى MP3</a><a href="amr-to-wav.html" class="">تحويل AMR إلى WAV</a><a href="amr-to-m4a.html" class="">تحويل AMR إلى M4A</a><a href="amr-to-aac.html" class="">تحويل AMR إلى AAC</a><a href="amr-to-ogg.html" class="">تحويل AMR إلى OGG</a><a href="amr-to-flac.html" class="">تحويل AMR إلى FLAC</a><a href="amr-to-webm.html" class="">تحويل AMR إلى WEBM</a><a href="amr-to-wma.html" class="">تحويل AMR إلى WMA</a></div><div class="tools-col"><h3>تحويلات AMR الإضافية</h3><a href="amr-to-ac3.html" class="">تحويل AMR إلى AC3</a><a href="amr-to-aiff.html" class="">تحويل AMR إلى AIFF</a><a href="amr-to-mp2.html" class="">تحويل AMR إلى MP2</a><a href="amr-to-caf.html" class="">تحويل AMR إلى CAF</a><a href="amr-to-opus.html" class="">تحويل AMR إلى OPUS</a><a href="amr-to-amr.html" class="current">قص وتعديل AMR</a><a href="amr-to-alac.html" class="">تحويل AMR إلى ALAC</a></div><div class="tools-col"><h3>أدوات القص والفيديو</h3><a href="mp4-to-mp3.html" class="">تحويل MP4 إلى MP3</a><a href="video-to-audio.html" class="">استخراج الصوت من الفيديو</a><a href="audio-cutter.html" class="">قص الصوت والأغاني أونلاين</a><a href="volume-booster.html" class="">رفع وتضخيم صوت المقطع</a><a href="audio-speed.html" class="">تغيير سرعة الصوت أونلاين</a></div></div>
   </section>
 
   <footer class="site-footer">
@@ -138,6 +148,6 @@
     © 2026 محوّل الصوتيات الشامل
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>

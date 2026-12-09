@@ -6,6 +6,15 @@
   <title>Convert WAV to ALAC Online Free</title>
   <meta name="description" content="Convert WAV (Waveform Audio File Format (PCM)) to ALAC (Apple Lossless Audio Codec) free in your browser. Compare WAV vs ALAC specs, trim audio, and export cleanly." />
   <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Convert WAV to ALAC Online Free" />
+  <meta property="og:description" content="Convert WAV (Waveform Audio File Format (PCM)) to ALAC (Apple Lossless Audio Codec) free in your browser. Compare WAV vs ALAC specs, trim audio, and export cleanly." />
+  <meta property="og:url" content="https://audiopro.monaoat-12.workers.dev/en/wav-to-alac.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Convert WAV to ALAC Online Free" />
+  <meta name="twitter:description" content="Convert WAV (Waveform Audio File Format (PCM)) to ALAC (Apple Lossless Audio Codec) free in your browser. Compare WAV vs ALAC specs, trim audio, and export cleanly." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="canonical" href="https://audiopro.monaoat-12.workers.dev/en/wav-to-alac.html" />
   <link rel="alternate" hreflang="ar" href="https://audiopro.monaoat-12.workers.dev/wav-to-alac.html" />
   <link rel="alternate" hreflang="en" href="https://audiopro.monaoat-12.workers.dev/en/wav-to-alac.html" />
@@ -13,14 +22,15 @@
   <link rel="alternate" hreflang="de" href="https://audiopro.monaoat-12.workers.dev/de/wav-to-alac.html" />
   <link rel="alternate" hreflang="es" href="https://audiopro.monaoat-12.workers.dev/es/wav-to-alac.html" />
   <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/wav-to-alac.html" />
+  
   <link rel="stylesheet" href="/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "WAV vs ALAC: Size & Quality?", "acceptedAnswer": {"@type": "Answer", "text": "WAV uses ~~10.1 MB per minute (1,411 kbps (CD)), while ALAC uses ~~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results."}}, {"@type": "Question", "name": "Where does ALAC play best?", "acceptedAnswer": {"@type": "Answer", "text": "ALAC works natively on Apple Music, iPhone, iPad, macOS, and VLC, solving cases where WAV very large file sizes (~10 MB per minute)."}}, {"@type": "Question", "name": "Can I trim WAV before saving as ALAC?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x)."}}, {"@type": "Question", "name": "Are my WAV files uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. All encoding runs 100% locally in your browser using WebAssembly."}}]}</script>
-  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://audiopro.monaoat-12.workers.dev/en/"}, {"@type": "ListItem", "position": 2, "name": "Convert WAV to ALAC Online Free", "item": "https://audiopro.monaoat-12.workers.dev/en/wav-to-alac.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "WAV vs ALAC: Size & Quality?", "acceptedAnswer": {"@type": "Answer", "text": "WAV uses ~10.1 MB per minute (1,411 kbps (CD)), while ALAC uses ~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results."}}, {"@type": "Question", "name": "Where does ALAC play best?", "acceptedAnswer": {"@type": "Answer", "text": "ALAC works natively on Apple Music, iPhone, iPad, macOS, and VLC, solving cases where WAV creates very large files (~10 MB per minute)."}}, {"@type": "Question", "name": "Can I trim WAV before saving as ALAC?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x)."}}, {"@type": "Question", "name": "Are my WAV files uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. All encoding runs 100% locally in your browser using WebAssembly."}}]}]}</script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js" defer></script>
 </head>
 <body data-default-fmt="alac" data-default-gain="100" data-default-speed="1.0">
   <nav class="navbar">
-    <a class="logo" href="/en/index.html">
+    <a class="logo" href="/en/">
       <span class="logo-badge">PRO</span>
       <span>Audio Converter Pro</span>
     </a>
@@ -115,18 +125,18 @@
   <!-- AdSense Bottom Slot -->
 
   <section class="content-section">
-    <h2>Technical Comparison: WAV → ALAC</h2><p>Converting WAV (Waveform Audio File Format (PCM), developed by Microsoft & IBM in 1991) to ALAC (Apple Lossless Audio Codec) solves compatibility issues because WAV very large file sizes (~10 MB per minute), whereas ALAC provides Apple lossless compression preserving 100% of studio detail inside .m4a.</p><p>Your WAV file (~~10.1 MB/min at 1,411 kbps (CD)) is converted locally into ALAC (~~5.5 MB/min), ready for Apple Music, iPhone, iPad, macOS, and VLC. You can also trim the waveform, boost volume up to 200%, or change speed before downloading.</p><table class="seo-table"><tr><th>Specification</th><th>WAV</th><th>ALAC</th></tr>
+    <h2>Technical Comparison: WAV → ALAC</h2><p>Converting WAV (Waveform Audio File Format (PCM), developed by Microsoft & IBM in 1991) to ALAC (Apple Lossless Audio Codec) solves compatibility issues because WAV creates very large files (~10 MB per minute), whereas ALAC provides Apple lossless compression preserving 100% detail inside .m4a.</p><p>Your WAV file (~10.1 MB/min at 1,411 kbps (CD)) is converted locally into ALAC (~5.5 MB/min), ready for Apple Music, iPhone, iPad, macOS, and VLC. You can also trim the waveform, boost volume up to 200%, or change speed before downloading.</p><table class="seo-table"><tr><th>Specification</th><th>WAV</th><th>ALAC</th></tr>
         <tr><td>Format</td><td>Waveform Audio File Format (PCM)</td><td>Apple Lossless Audio Codec</td></tr>
         <tr><td>Developer</td><td>Microsoft & IBM (1991)</td><td>Apple Inc. (2004)</td></tr>
         <tr><td>Bitrate / Rate</td><td>1,411 kbps (CD) (44.1–192 kHz)</td><td>700–1,000 kbps (44.1–192 kHz)</td></tr>
         <tr><td>Size / 1 min</td><td>~10.1 MB</td><td>~5.5 MB</td></tr>
-        <tr><td>Compatibility</td><td>Premiere Pro, Audacity, FL Studio, Windows, and macOS</td><td>Apple Music, iPhone, iPad, macOS, and VLC</td></tr></table><h3>Frequently Asked Questions</h3><div class="faq-list"><div class="faq-item"><h3>WAV vs ALAC: Size & Quality?</h3><p>WAV uses ~~10.1 MB per minute (1,411 kbps (CD)), while ALAC uses ~~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results.</p></div><div class="faq-item"><h3>Where does ALAC play best?</h3><p>ALAC works natively on Apple Music, iPhone, iPad, macOS, and VLC, solving cases where WAV very large file sizes (~10 MB per minute).</p></div><div class="faq-item"><h3>Can I trim WAV before saving as ALAC?</h3><p>Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x).</p></div><div class="faq-item"><h3>Are my WAV files uploaded to a server?</h3><p>No. All encoding runs 100% locally in your browser using WebAssembly.</p></div></div>
+        <tr><td>Compatibility</td><td>Premiere Pro, Audacity, FL Studio, Windows, and macOS</td><td>Apple Music, iPhone, iPad, macOS, and VLC</td></tr></table><h3>Frequently Asked Questions</h3><div class="faq-list"><div class="faq-item"><h3>WAV vs ALAC: Size & Quality?</h3><p>WAV uses ~10.1 MB per minute (1,411 kbps (CD)), while ALAC uses ~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results.</p></div><div class="faq-item"><h3>Where does ALAC play best?</h3><p>ALAC works natively on Apple Music, iPhone, iPad, macOS, and VLC, solving cases where WAV creates very large files (~10 MB per minute).</p></div><div class="faq-item"><h3>Can I trim WAV before saving as ALAC?</h3><p>Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x).</p></div><div class="faq-item"><h3>Are my WAV files uploaded to a server?</h3><p>No. All encoding runs 100% locally in your browser using WebAssembly.</p></div></div>
     <p style="margin-top:12px;"><strong>Privacy & Security:</strong> All audio and video processing happens 100% locally in your browser—your files are never uploaded.</p>
   </section>
 
   <section class="content-section">
     <h2>Audio Converter & Trimmer Tools</h2>
-    <div class="tools-footer-grid"><div class="tools-col"><h3>Popular WAV Conversions</h3><a href="wav-to-mp3.html" class="">Convert WAV to MP3</a><a href="wav-to-wav.html" class="">Cut & Edit WAV</a><a href="wav-to-m4a.html" class="">Convert WAV to M4A</a><a href="wav-to-aac.html" class="">Convert WAV to AAC</a><a href="wav-to-ogg.html" class="">Convert WAV to OGG</a><a href="wav-to-flac.html" class="">Convert WAV to FLAC</a><a href="wav-to-webm.html" class="">Convert WAV to WEBM</a><a href="wav-to-wma.html" class="">Convert WAV to WMA</a></div><div class="tools-col"><h3>More WAV Formats</h3><a href="wav-to-ac3.html" class="">Convert WAV to AC3</a><a href="wav-to-aiff.html" class="">Convert WAV to AIFF</a><a href="wav-to-mp2.html" class="">Convert WAV to MP2</a><a href="wav-to-caf.html" class="">Convert WAV to CAF</a><a href="wav-to-opus.html" class="">Convert WAV to OPUS</a><a href="wav-to-amr.html" class="">Convert WAV to AMR</a><a href="wav-to-alac.html" class="current">Convert WAV to ALAC</a></div><div class="tools-col"><h3>Trimmer & Video Tools</h3><a href="mp4-to-mp3.html" class="">Convert MP4 to MP3</a><a href="video-to-audio.html" class="">Video to Audio</a><a href="audio-cutter.html" class="">Audio Cutter</a><a href="volume-booster.html" class="">Volume Booster</a><a href="audio-speed.html" class="">Audio Speed</a></div></div>
+    <div class="tools-footer-grid"><div class="tools-col"><h3>Popular WAV Conversions</h3><a href="wav-to-mp3.html" class="">Convert WAV to MP3</a><a href="wav-to-wav.html" class="">Cut & Edit WAV</a><a href="wav-to-m4a.html" class="">Convert WAV to M4A</a><a href="wav-to-aac.html" class="">Convert WAV to AAC</a><a href="wav-to-ogg.html" class="">Convert WAV to OGG</a><a href="wav-to-flac.html" class="">Convert WAV to FLAC</a><a href="wav-to-webm.html" class="">Convert WAV to WEBM</a><a href="wav-to-wma.html" class="">Convert WAV to WMA</a></div><div class="tools-col"><h3>More WAV Formats</h3><a href="wav-to-ac3.html" class="">Convert WAV to AC3</a><a href="wav-to-aiff.html" class="">Convert WAV to AIFF</a><a href="wav-to-mp2.html" class="">Convert WAV to MP2</a><a href="wav-to-caf.html" class="">Convert WAV to CAF</a><a href="wav-to-opus.html" class="">Convert WAV to OPUS</a><a href="wav-to-amr.html" class="">Convert WAV to AMR</a><a href="wav-to-alac.html" class="current">Convert WAV to ALAC</a></div><div class="tools-col"><h3>Trimmer & Video Tools</h3><a href="mp4-to-mp3.html" class="">Convert MP4 to MP3</a><a href="video-to-audio.html" class="">Video to Audio Extractor</a><a href="audio-cutter.html" class="">Online Audio Cutter</a><a href="volume-booster.html" class="">Audio Volume Booster</a><a href="audio-speed.html" class="">Audio Speed Changer</a></div></div>
   </section>
 
   <footer class="site-footer">
@@ -138,6 +148,6 @@
     © 2026 Audio Converter Pro
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="/app.js" defer></script>
 </body>
 </html>

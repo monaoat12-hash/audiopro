@@ -201,7 +201,8 @@
   }
 
   function getCurrentPageName() {
-    let p = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    let seg = location.pathname.split('/').pop().toLowerCase();
+    let p = seg || 'index.html';
     if (!p) p = 'index.html';
     if (!p.endsWith('.html')) p += '.html';
     return p;
