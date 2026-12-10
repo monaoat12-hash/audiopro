@@ -55,7 +55,7 @@
         <div style="font-size:2rem;margin-bottom:6px;">🎧</div>
         <div style="font-weight:700;margin-bottom:4px;">Klicken Sie, um eine Audio- oder Videodatei zu wählen (oder hierher ziehen)</div>
         <div style="font-size:0.82rem;color:var(--text-muted);">Unterstützt: MP3 • WAV • M4A • AAC • OGG • FLAC • WEBM • WMA • AC3 • AIFF • MP2 • CAF • OPUS • AMR • ALAC • MP4</div>
-        <input type="file" id="file-input" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
+        <input type="file" id="file-input" aria-label="Select audio or video file" accept="audio/*,video/*,.amr,.opus,.caf,.ac3,.aiff,.mp2,.wma,.flac" style="display:none;" />
       </div>
 
       <div id="player-card" class="card-box">
@@ -96,7 +96,7 @@
 
       <div class="settings-grid">
         <div class="field">
-          <label>Qualität (Bitrate)</label>
+          <label for="opt-br">Qualität (Bitrate)</label>
           <select id="opt-br">
             <option value="320k">320 kbps</option>
             <option value="256k">256 kbps</option>
@@ -106,11 +106,11 @@
           </select>
         </div>
         <div class="field">
-          <label>Tempo (<span id="speed-lbl">1.0x</span>)</label>
+          <label for="opt-speed">Tempo (<span id="speed-lbl">1.0x</span>)</label>
           <input type="range" id="opt-speed" min="0.5" max="2.0" step="0.1" value="1.0" />
         </div>
         <div class="field">
-          <label>Lautstärke (<span id="gain-lbl">100%</span>)</label>
+          <label for="opt-gain">Lautstärke (<span id="gain-lbl">100%</span>)</label>
           <input type="range" id="opt-gain" min="50" max="200" step="10" value="150" />
         </div>
       </div>
