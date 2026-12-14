@@ -1,0 +1,23 @@
+# محوّل الصوتيات الشامل (AudioPro)
+
+> منصة ويب مجانية لتحويل وتعديل الملفات الصوتية أونلاين مباشرة عبر المتصفح دون الحاجة لتثبيت برامج.
+
+## الأدوات الرئيسية
+- [الصفحة الرئيسية - محوّل الصوتيات الشامل](https://audiopro.monaoat-12.workers.dev/): تحويل الصيغ الصوتية (MP3, WAV, M4A, FLAC, OPUS, AMR).
+- [تحويل M4A إلى MP3](https://audiopro.monaoat-12.workers.dev/m4a-to-mp3)
+- [تحويل WAV إلى MP3](https://audiopro.monaoat-12.workers.dev/wav-to-mp3)
+- [قص الصوتيات](https://audiopro.monaoat-12.workers.dev/audio-cutter)
+- [رفع مستوى الصوت](https://audiopro.monaoat-12.workers.dev/volume-booster)
+- [تعديل سرعة الصوت](https://audiopro.monaoat-12.workers.dev/audio-speed)
+
+## اللغات المتوفرة
+- العربية: https://audiopro.monaoat-12.workers.dev/
+- الإنجليزية: https://audiopro.monaoat-12.workers.dev/en/
+- الفرنسية: https://audiopro.monaoat-12.workers.dev/fr/
+- الألمانية: https://audiopro.monaoat-12.workers.dev/de/
+- الإسبانية: https://audiopro.monaoat-12.workers.dev/es/
+
+## معلومات إضافية
+- [سياسة الخصوصية](https://audiopro.monaoat-12.workers.dev/privacy)
+- [الشروط والأحكام](https://audiopro.monaoat-12.workers.dev/terms)
+- [اتصل بنا](https://audiopro.monaoat-12.workers.dev/contact)
