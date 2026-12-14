@@ -1,23 +1,23 @@
-# محوّل الصوتيات الشامل (AudioPro)
+# AudioPro - All-in-One Online Audio Converter
 
-> منصة ويب مجانية لتحويل وتعديل الملفات الصوتية أونلاين مباشرة عبر المتصفح دون الحاجة لتثبيت برامج.
+> Free browser-based web app to convert, cut, boost volume, and adjust speed of audio files directly on your device without installing software.
 
-## الأدوات الرئيسية
-- [الصفحة الرئيسية - محوّل الصوتيات الشامل](https://audiopro.monaoat-12.workers.dev/): تحويل الصيغ الصوتية (MP3, WAV, M4A, FLAC, OPUS, AMR).
-- [تحويل M4A إلى MP3](https://audiopro.monaoat-12.workers.dev/m4a-to-mp3)
-- [تحويل WAV إلى MP3](https://audiopro.monaoat-12.workers.dev/wav-to-mp3)
-- [قص الصوتيات](https://audiopro.monaoat-12.workers.dev/audio-cutter)
-- [رفع مستوى الصوت](https://audiopro.monaoat-12.workers.dev/volume-booster)
-- [تعديل سرعة الصوت](https://audiopro.monaoat-12.workers.dev/audio-speed)
+## Main Tools
+- [AudioPro Home - Audio Converter](https://audiopro.monaoat-12.workers.dev/): Convert between MP3, WAV, M4A, FLAC, OPUS, and AMR.
+- [M4A to MP3 Converter](https://audiopro.monaoat-12.workers.dev/m4a-to-mp3)
+- [WAV to MP3 Converter](https://audiopro.monaoat-12.workers.dev/wav-to-mp3)
+- [Audio Cutter](https://audiopro.monaoat-12.workers.dev/audio-cutter)
+- [Volume Booster](https://audiopro.monaoat-12.workers.dev/volume-booster)
+- [Audio Speed Changer](https://audiopro.monaoat-12.workers.dev/audio-speed)
 
-## اللغات المتوفرة
-- العربية: https://audiopro.monaoat-12.workers.dev/
-- الإنجليزية: https://audiopro.monaoat-12.workers.dev/en/
-- الفرنسية: https://audiopro.monaoat-12.workers.dev/fr/
-- الألمانية: https://audiopro.monaoat-12.workers.dev/de/
-- الإسبانية: https://audiopro.monaoat-12.workers.dev/es/
+## Available Languages
+- Arabic (Default): https://audiopro.monaoat-12.workers.dev/
+- English: https://audiopro.monaoat-12.workers.dev/en/
+- French: https://audiopro.monaoat-12.workers.dev/fr/
+- German: https://audiopro.monaoat-12.workers.dev/de/
+- Spanish: https://audiopro.monaoat-12.workers.dev/es/
 
-## معلومات إضافية
-- [سياسة الخصوصية](https://audiopro.monaoat-12.workers.dev/privacy)
-- [الشروط والأحكام](https://audiopro.monaoat-12.workers.dev/terms)
-- [اتصل بنا](https://audiopro.monaoat-12.workers.dev/contact)
+## Legal & Info
+- [Privacy Policy](https://audiopro.monaoat-12.workers.dev/privacy)
+- [Terms of Service](https://audiopro.monaoat-12.workers.dev/terms)
+- [Contact](https://audiopro.monaoat-12.workers.dev/contact)
