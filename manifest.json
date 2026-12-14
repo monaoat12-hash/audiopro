@@ -1,0 +1,21 @@
+{
+  "name": "AudioPro - محوّل الصوتيات الشامل",
+  "short_name": "AudioPro",
+  "description": "منصة مجانية لتحويل وتعديل الملفات الصوتية أونلاين",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
