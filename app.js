@@ -558,11 +558,14 @@
                 : ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
             }
             if (fmt === 'm4a' || fmt === 'aac') return ['-c:a', 'aac', '-b:a', br];
-            if (fmt === 'wma') return ['-c:a', 'wmav2', '-b:a', br];
+            if (fmt === 'wma') return ['-ar', '44100', '-ac', '2', '-c:a', 'wmav2', '-b:a', br];
+            if (fmt === 'ac3') return ['-ar', '48000', '-ac', '2', '-c:a', 'ac3', '-b:a', br];
             if (fmt === 'mp2') return ['-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
             if (fmt === 'caf') return ['-f', 'caf', '-c:a', 'pcm_s16be'];
             if (fmt === 'alac') return ['-f', 'mp4', '-c:a', 'alac'];
-            if (fmt === 'opus') return ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br];
+            if (fmt === 'opus') return useNativeVorbis
+              ? ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br]
+              : ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
             if (!['wav', 'flac', 'aiff'].includes(fmt)) return ['-b:a', br];
             return [];
           };
@@ -606,13 +609,13 @@
               try {
                 data = await runFF('clean.wav', wavBytes, false, false);
               } catch (_) {
-                if (state.targetFmt === 'ogg' || state.targetFmt === 'webm') {
+                if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
                   data = await runFF('clean.wav', wavBytes, false, true);
                 } else {
                   throw firstErr;
                 }
               }
-            } else if (state.targetFmt === 'ogg' || state.targetFmt === 'webm') {
+            } else if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
               data = await runFF('input.' + inExt, rawBytes, true, true);
             } else {
               throw firstErr;
@@ -621,7 +624,11 @@
           const mimeType = state.targetFmt === 'webm' ? 'audio/webm' : ('audio/' + state.targetFmt);
           outBlob = new Blob([data.buffer], { type: mimeType });
         } catch (wasmErr) {
-          state.ffmpeg = null;
+          const isNormalExitErr = wasmErr && typeof wasmErr.message === 'string' && wasmErr.message.startsWith('FFMPEG_EXIT_');
+          if (!isNormalExitErr) {
+            try { if (state.ffmpeg && typeof state.ffmpeg.terminate === 'function') state.ffmpeg.terminate(); } catch (_) {}
+            state.ffmpeg = null;
+          }
           if (state.targetFmt === 'opus' && state.audioBuffer && window.MediaRecorder) {
             outBlob = await encodeOpusMediaRecorder(state.audioBuffer, state.startSec, state.endSec, gain, speed);
             finalExt = 'opus';
