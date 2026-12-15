@@ -411,17 +411,26 @@
 
   async function ensureFFmpeg() {
     if (state.ffmpeg) return state.ffmpeg;
+    if (state.ffmpegPromise) return state.ffmpegPromise;
     if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) throw new Error('WASM_UNAVAILABLE');
-    const ffmpeg = new window.FFmpegWASM.FFmpeg();
-    const workerURL = await toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript');
-    const baseESM = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
-    await ffmpeg.load({
-      classWorkerURL: workerURL,
-      coreURL: await toBlobURL(`${baseESM}/ffmpeg-core.js`, 'text/javascript'),
-      wasmURL: await toBlobURL(`${baseESM}/ffmpeg-core.wasm`, 'application/wasm')
-    });
-    state.ffmpeg = ffmpeg;
-    return ffmpeg;
+    state.ffmpegPromise = (async () => {
+      const ffmpeg = new window.FFmpegWASM.FFmpeg();
+      const baseESM = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+      const [workerURL, coreURL, wasmURL] = await Promise.all([
+        toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
+        toBlobURL(`${baseESM}/ffmpeg-core.js`, 'text/javascript'),
+        toBlobURL(`${baseESM}/ffmpeg-core.wasm`, 'application/wasm')
+      ]);
+      await ffmpeg.load({ classWorkerURL: workerURL, coreURL, wasmURL });
+      state.ffmpeg = ffmpeg;
+      return ffmpeg;
+    })();
+    try {
+      return await state.ffmpegPromise;
+    } catch (e) {
+      state.ffmpegPromise = null;
+      throw e;
+    }
   }
 
   function floatTo16Bit(arr) {
@@ -541,36 +550,42 @@
       let outBlob = null, finalExt = state.targetFmt;
       if (state.targetFmt === 'amr' && state.audioBuffer) {
         outBlob = await encodeAmrBlob(state.audioBuffer, state.startSec, state.endSec, gain);
+      } else if (state.targetFmt === 'wav' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer) {
+        outBlob = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
       } else if (state.targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer && window.lamejs) {
         outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
       } else {
         try {
           const ff = await ensureFFmpeg();
-          const buildCodecArgs = (fmt, useNativeVorbis) => {
+          const buildCodecArgs = (fmt, useNativeFallback) => {
+            if (fmt === 'mp3') return ['-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', br];
+            if (fmt === 'wav') return ['-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le'];
             if (fmt === 'ogg') {
-              return useNativeVorbis
-                ? ['-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
-                : ['-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+              return useNativeFallback
+                ? ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
+                : ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
             }
             if (fmt === 'webm') {
-              return useNativeVorbis
+              return useNativeFallback
                 ? ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
-                : ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+                : ['-f', 'webm', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
             }
-            if (fmt === 'm4a' || fmt === 'aac') return ['-c:a', 'aac', '-b:a', br];
-            if (fmt === 'wma') return ['-ar', '44100', '-ac', '2', '-c:a', 'wmav2', '-b:a', br];
-            if (fmt === 'ac3') return ['-ar', '48000', '-ac', '2', '-c:a', 'ac3', '-b:a', br];
-            if (fmt === 'mp2') return ['-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
-            if (fmt === 'caf') return ['-f', 'caf', '-c:a', 'pcm_s16be'];
-            if (fmt === 'alac') return ['-f', 'mp4', '-c:a', 'alac'];
-            if (fmt === 'opus') return useNativeVorbis
+            if (fmt === 'm4a') return ['-f', 'ipod', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
+            if (fmt === 'aac') return ['-f', 'adts', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
+            if (fmt === 'flac') return ['-ar', '44100', '-ac', '2', '-c:a', 'flac'];
+            if (fmt === 'wma') return ['-f', 'asf', '-ar', '44100', '-ac', '2', '-c:a', 'wmav2', '-b:a', br];
+            if (fmt === 'ac3') return ['-f', 'ac3', '-ar', '48000', '-ac', '2', '-c:a', 'ac3', '-b:a', br];
+            if (fmt === 'aiff') return ['-f', 'aiff', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
+            if (fmt === 'mp2') return ['-f', 'mp2', '-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
+            if (fmt === 'caf') return ['-f', 'caf', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
+            if (fmt === 'alac') return ['-f', 'mp4', '-ar', '44100', '-ac', '2', '-c:a', 'alac'];
+            if (fmt === 'opus') return useNativeFallback
               ? ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br]
               : ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
-            if (!['wav', 'flac', 'aiff'].includes(fmt)) return ['-b:a', br];
-            return [];
+            return ['-b:a', br];
           };
 
-          const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeVorbis) => {
+          const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeFallback) => {
             const outName = state.targetFmt === 'alac' ? 'output.m4a' : ('output.' + state.targetFmt);
             await ff.writeFile(inFileName, rawBytes);
             const args = ['-y', '-i', inFileName];
@@ -582,7 +597,7 @@
             if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
             if (trimInsideFF && Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
             if (filters.length) args.push('-af', filters.join(','));
-            args.push(...buildCodecArgs(state.targetFmt, useNativeVorbis), outName);
+            args.push(...buildCodecArgs(state.targetFmt, useNativeFallback), outName);
 
             const exitCode = await ff.exec(args);
             let data = null;
@@ -597,28 +612,30 @@
             return data;
           };
 
-          const inExt = (state.file.name.split('.').pop() || 'mp3').toLowerCase();
-          const rawBytes = new Uint8Array(await state.file.arrayBuffer());
           let data = null;
-          try {
-            data = await runFF('input.' + inExt, rawBytes, true, false);
-          } catch (firstErr) {
-            if (state.audioBuffer) {
-              const cleanWav = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
-              const wavBytes = new Uint8Array(await cleanWav.arrayBuffer());
-              try {
-                data = await runFF('clean.wav', wavBytes, false, false);
-              } catch (_) {
-                if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
-                  data = await runFF('clean.wav', wavBytes, false, true);
-                } else {
-                  throw firstErr;
-                }
+          if (state.audioBuffer) {
+            const cleanWav = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
+            const wavBytes = new Uint8Array(await cleanWav.arrayBuffer());
+            try {
+              data = await runFF('clean.wav', wavBytes, false, false);
+            } catch (wavErr) {
+              if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
+                data = await runFF('clean.wav', wavBytes, false, true);
+              } else {
+                throw wavErr;
               }
-            } else if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
-              data = await runFF('input.' + inExt, rawBytes, true, true);
-            } else {
-              throw firstErr;
+            }
+          } else {
+            const inExt = (state.file.name.split('.').pop() || 'mp3').toLowerCase();
+            const rawBytes = new Uint8Array(await state.file.arrayBuffer());
+            try {
+              data = await runFF('input.' + inExt, rawBytes, true, false);
+            } catch (firstErr) {
+              if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
+                data = await runFF('input.' + inExt, rawBytes, true, true);
+              } else {
+                throw firstErr;
+              }
             }
           }
           const mimeType = state.targetFmt === 'webm' ? 'audio/webm' : ('audio/' + state.targetFmt);
