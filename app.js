@@ -1,11 +1,19 @@
 (function () {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('file-input');
+  if (fileInput) fileInput.multiple = true;
+
   const btnClear = document.getElementById('btn-clear');
   const playerCard = document.getElementById('player-card');
   const metaName = document.getElementById('meta-name');
   const metaDur = document.getElementById('meta-dur');
   const trimCanvas = document.getElementById('trim-canvas');
+  const trimWrap = trimCanvas ? trimCanvas.closest('.trim-wrap') : null;
+  const trimInfo = document.querySelector('.trim-info');
   const lblStart = document.getElementById('lbl-start');
   const lblDur = document.getElementById('lbl-dur');
   const lblEnd = document.getElementById('lbl-end');
@@ -24,6 +32,7 @@
   const outInfo = document.getElementById('out-info');
   const outPlayer = document.getElementById('out-player');
   const btnDownload = document.getElementById('btn-download');
+  if (btnDownload) btnDownload.dataset.origText = btnDownload.textContent;
 
   const PAGE_LANG = (document.documentElement.lang || 'ar').toLowerCase().slice(0, 2);
   const I18N = {
@@ -37,7 +46,20 @@
       redirecting: (f) => `جاري نقلك مع ملفك إلى أداة التحويل إلى ${f}...`,
       converting: (f) => `جاري قص وتحويل المقطع إلى ${f}...`,
       done: (f) => `تم القص والتحويل إلى ${f} بنجاح!`,
-      err: (m) => 'فشل التحويل لهذه الصيغة: ' + m
+      err: (m) => 'فشل التحويل لهذه الصيغة: ' + m,
+      fadeLabel: 'تدرج الصوت (Fade In / Out)',
+      renamePh: 'اسم الملف عند التنزيل',
+      largeWarn: 'ملاحظة: حجم الملف كبير (>150 MB) وقد يستغرق وقتاً أطول على الهاتف.',
+      batchLoaded: (n) => `تمت إضافة ${n} ملفات للتحويل المتعدد. اختر الصيغة واضغط تحويل الآن.`,
+      batchItemWait: 'في الانتظار',
+      batchItemRun: 'جاري التحويل...',
+      batchItemDone: 'جاهز',
+      batchItemErr: 'فشل',
+      batchProgress: (i, n, name, pct) => `تحويل (${i}/${n}): ${name} — ${pct}%`,
+      batchDone: (ok, n) => `اكتمل تحويل ${ok} من أصل ${n} ملفات!`,
+      dlAll: 'تنزيل جميع الملفات',
+      dlOne: 'تنزيل',
+      filesUnit: 'ملفات'
     },
     en: {
       selected: 'Selected',
@@ -49,7 +71,20 @@
       redirecting: (f) => `Opening ${f} converter with your file...`,
       converting: (f) => `Trimming and converting to ${f}...`,
       done: (f) => `Converted to ${f} successfully!`,
-      err: (m) => 'Conversion failed: ' + m
+      err: (m) => 'Conversion failed: ' + m,
+      fadeLabel: 'Fade In / Out (2s)',
+      renamePh: 'Output filename',
+      largeWarn: 'Note: Large file (>150 MB) may take longer on mobile devices.',
+      batchLoaded: (n) => `Queued ${n} files for batch conversion. Choose format and click Convert.`,
+      batchItemWait: 'Waiting',
+      batchItemRun: 'Converting...',
+      batchItemDone: 'Ready',
+      batchItemErr: 'Failed',
+      batchProgress: (i, n, name, pct) => `Converting (${i}/${n}): ${name} — ${pct}%`,
+      batchDone: (ok, n) => `Finished converting ${ok} of ${n} files!`,
+      dlAll: 'Download All Files',
+      dlOne: 'Download',
+      filesUnit: 'files'
     },
     fr: {
       selected: 'Sélection',
@@ -61,7 +96,20 @@
       redirecting: (f) => `Ouverture du convertisseur ${f} avec votre fichier...`,
       converting: (f) => `Découpage et conversion en ${f}...`,
       done: (f) => `Converti en ${f} avec succès !`,
-      err: (m) => 'Échec de la conversion : ' + m
+      err: (m) => 'Échec de la conversion : ' + m,
+      fadeLabel: 'Fondu entrée / sortie (2s)',
+      renamePh: 'Nom du fichier final',
+      largeWarn: 'Note : fichier volumineux (>150 Mo), le traitement peut être plus long sur mobile.',
+      batchLoaded: (n) => `${n} fichiers prêts pour la conversion par lot.`,
+      batchItemWait: 'En attente',
+      batchItemRun: 'Conversion...',
+      batchItemDone: 'Prêt',
+      batchItemErr: 'Échec',
+      batchProgress: (i, n, name, pct) => `Conversion (${i}/${n}) : ${name} — ${pct}%`,
+      batchDone: (ok, n) => `${ok} sur ${n} fichiers convertis !`,
+      dlAll: 'Tout télécharger',
+      dlOne: 'Télécharger',
+      filesUnit: 'fichiers'
     },
     de: {
       selected: 'Auswahl',
@@ -73,7 +121,20 @@
       redirecting: (f) => `Öffne ${f}-Konverter mit Ihrer Datei...`,
       converting: (f) => `Schneiden und Konvertieren in ${f}...`,
       done: (f) => `Erfolgreich in ${f} konvertiert!`,
-      err: (m) => 'Konvertierung fehlgeschlagen: ' + m
+      err: (m) => 'Konvertierung fehlgeschlagen: ' + m,
+      fadeLabel: 'Ein- / Ausblenden (2s)',
+      renamePh: 'Dateiname für Download',
+      largeWarn: 'Hinweis: Große Datei (>150 MB) kann auf Mobilgeräten länger dauern.',
+      batchLoaded: (n) => `${n} Dateien zur Stapelkonvertierung bereit.`,
+      batchItemWait: 'Wartend',
+      batchItemRun: 'Konvertiere...',
+      batchItemDone: 'Fertig',
+      batchItemErr: 'Fehler',
+      batchProgress: (i, n, name, pct) => `Konvertiere (${i}/${n}): ${name} — ${pct}%`,
+      batchDone: (ok, n) => `${ok} von ${n} Dateien konvertiert!`,
+      dlAll: 'Alle herunterladen',
+      dlOne: 'Laden',
+      filesUnit: 'Dateien'
     },
     es: {
       selected: 'Selección',
@@ -85,10 +146,77 @@
       redirecting: (f) => `Abriendo conversor a ${f} con tu archivo...`,
       converting: (f) => `Recortando y convirtiendo a ${f}...`,
       done: (f) => `¡Convertido a ${f} con éxito!`,
-      err: (m) => 'Error al convertir: ' + m
+      err: (m) => 'Error al convertir: ' + m,
+      fadeLabel: 'Fundido entrada / salida (2s)',
+      renamePh: 'Nombre del archivo final',
+      largeWarn: 'Nota: Archivo grande (>150 MB), puede tardar más en móviles.',
+      batchLoaded: (n) => `${n} archivos listos para conversión múltiple.`,
+      batchItemWait: 'En espera',
+      batchItemRun: 'Convirtiendo...',
+      batchItemDone: 'Listo',
+      batchItemErr: 'Error',
+      batchProgress: (i, n, name, pct) => `Convirtiendo (${i}/${n}): ${name} — ${pct}%`,
+      batchDone: (ok, n) => `¡Convertidos ${ok} de ${n} archivos!`,
+      dlAll: 'Descargar todos',
+      dlOne: 'Descargar',
+      filesUnit: 'archivos'
     }
   };
   const T = I18N[PAGE_LANG] || I18N.en;
+
+  // Inject dynamic UI controls (Fade toggle, Progress bar, Rename input, Batch list)
+  let optFade = null;
+  const settingsGrid = document.querySelector('.settings-grid');
+  if (settingsGrid) {
+    const fadeWrap = document.createElement('div');
+    fadeWrap.className = 'field';
+    fadeWrap.innerHTML = `<label>&nbsp;</label><label class="fade-toggle"><input type="checkbox" id="opt-fade" /><span>${T.fadeLabel}</span></label>`;
+    settingsGrid.appendChild(fadeWrap);
+    optFade = document.getElementById('opt-fade');
+  }
+
+  let outNameInput = null;
+  let outExtLabel = null;
+  if (resultCard && btnDownload) {
+    const renameRow = document.createElement('div');
+    renameRow.className = 'rename-row';
+    renameRow.innerHTML = `<input type="text" id="out-name-input" aria-label="${T.renamePh}" placeholder="${T.renamePh}" /><span class="rename-ext" id="out-ext-lbl">.mp3</span>`;
+    resultCard.insertBefore(renameRow, btnDownload);
+    outNameInput = document.getElementById('out-name-input');
+    outExtLabel = document.getElementById('out-ext-lbl');
+    outNameInput.addEventListener('input', () => {
+      const clean = (outNameInput.value || 'audio_cut').replace(/[\\/:*?"<>|]/g, '_');
+      btnDownload.download = clean + (outExtLabel.textContent || '');
+    });
+  }
+
+  const batchListEl = document.createElement('div');
+  batchListEl.className = 'batch-list';
+  if (playerCard) playerCard.appendChild(batchListEl);
+
+  const statusTextEl = document.createElement('div');
+  const progressWrap = document.createElement('div');
+  progressWrap.className = 'progress-wrap';
+  progressWrap.style.display = 'none';
+  const progressFill = document.createElement('div');
+  progressFill.className = 'progress-fill';
+  progressWrap.appendChild(progressFill);
+  statusBox.textContent = '';
+  statusBox.appendChild(statusTextEl);
+  statusBox.appendChild(progressWrap);
+
+  function setStatus(type, msg, pct) {
+    statusBox.className = 'status-box ' + type;
+    statusTextEl.textContent = msg;
+    if (typeof pct === 'number' && Number.isFinite(pct)) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progressWrap.style.display = 'block';
+      progressFill.style.width = clamped + '%';
+    } else {
+      progressWrap.style.display = 'none';
+      progressFill.style.width = '0%';
+    }
+  }
 
   function getLangPrefix() {
     return ['en', 'fr', 'de', 'es'].includes(PAGE_LANG) ? `/${PAGE_LANG}/` : '/';
@@ -107,6 +235,8 @@
 
   const state = {
     file: null,
+    files: [],
+    batchResults: [],
     audioBuffer: null,
     peaks: [],
     duration: 0,
@@ -118,7 +248,9 @@
     outUrl: null,
     isVideo: false,
     activeEl: null,
-    ffmpeg: null
+    ffmpeg: null,
+    ffmpegPromise: null,
+    onFFProgress: null
   };
 
   function syncFormatUI(fmt) {
@@ -148,7 +280,7 @@
   }
 
   async function saveSharedState(overrideFmt) {
-    if (!state.file) return;
+    if (!state.file || state.files.length > 1) return;
     try {
       const db = await openSharedDB();
       await new Promise((resolve, reject) => {
@@ -240,7 +372,6 @@
     return null;
   }
 
-  const setStatus = (t, m) => { statusBox.className = 'status-box ' + t; statusBox.textContent = m; };
   const fmtTime = (s) => {
     const tot = Math.max(0, Math.floor(s));
     const m = String(Math.floor(tot / 60)).padStart(2, '0');
@@ -334,8 +465,69 @@
     return p;
   }
 
-  async function loadMedia(file, restored) {
+  function setSingleModeUI(isSingle) {
+    if (trimWrap) trimWrap.style.display = isSingle ? 'block' : 'none';
+    if (trimInfo) trimInfo.style.display = isSingle ? 'flex' : 'none';
+    if (btnPlay) btnPlay.style.display = isSingle ? 'block' : 'none';
+    batchListEl.classList.toggle('visible', !isSingle);
+  }
+
+  function clearBatchUrls() {
+    state.batchResults.forEach((u) => { try { URL.revokeObjectURL(u.url); } catch (_) {} });
+    state.batchResults = [];
+  }
+
+  async function decodeAudioSafe(file) {
+    try {
+      const ab = await file.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const dec = await ctx.decodeAudioData(ab);
+      await ctx.close();
+      return dec;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function loadMediaList(fileList, restored) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
+    clearBatchUrls();
+
+    if (files.length > 1) {
+      state.files = files;
+      state.file = files[0];
+      state.audioBuffer = null;
+      audioEl.pause(); videoEl.pause();
+      if (videoEl) videoEl.style.display = 'none';
+      setSingleModeUI(false);
+
+      const totalMB = files.reduce((s, f) => s + f.size, 0) / (1024 * 1024);
+      metaName.textContent = `${files.length} ${T.filesUnit}`;
+      metaDur.textContent = `${totalMB.toFixed(1)} MB`;
+      batchListEl.innerHTML = '';
+      files.forEach((f, idx) => {
+        const row = document.createElement('div');
+        row.className = 'batch-item';
+        row.id = `batch-row-${idx}`;
+        row.innerHTML = `<span class="batch-name" title="${f.name}">${f.name}</span><span class="batch-status">${(f.size / (1024 * 1024)).toFixed(1)} MB • ${T.batchItemWait}</span>`;
+        batchListEl.appendChild(row);
+      });
+
+      playerCard.classList.add('visible');
+      resultCard.classList.remove('visible');
+      btnConvert.disabled = false;
+      setStatus('success', T.batchLoaded(files.length));
+      if (!['mp3', 'wav', 'amr'].includes(state.targetFmt)) ensureFFmpeg().catch(() => {});
+      return;
+    }
+
+    const file = files[0];
+    state.files = [file];
     state.file = file;
+    state.audioBuffer = null;
+    setSingleModeUI(true);
     state.isVideo = file.type.startsWith('video/');
     if (state.mediaUrl) URL.revokeObjectURL(state.mediaUrl);
     state.mediaUrl = URL.createObjectURL(file);
@@ -349,15 +541,11 @@
     state.duration = state.activeEl.duration && Number.isFinite(state.activeEl.duration) ? state.activeEl.duration : 10;
     state.startSec = 0; state.endSec = state.duration; state.playhead = -1; state.peaks = [];
 
-    try {
-      const ab = await file.arrayBuffer();
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AC();
-      const dec = await ctx.decodeAudioData(ab);
-      await ctx.close();
+    const dec = await decodeAudioSafe(file);
+    if (dec) {
       state.audioBuffer = dec; state.duration = dec.duration; state.endSec = dec.duration;
       state.peaks = computePeaks(dec);
-    } catch (_) {}
+    }
 
     if (restored && typeof restored.startSec === 'number' && typeof restored.endSec === 'number') {
       if (restored.endSec > restored.startSec && restored.endSec <= state.duration + 0.5) {
@@ -373,13 +561,16 @@
     btnConvert.disabled = false;
     updateLabels(); drawTrimBar();
 
-    if (restored) {
+    if (file.size > 150 * 1024 * 1024) {
+      setStatus('info', T.largeWarn);
+    } else if (restored) {
       setStatus('success', T.restored);
     } else {
       await saveSharedState();
       const detected = detectSourceFmt(file);
       setStatus('success', detected ? T.loadedFmt(detected.toUpperCase()) : T.loadedUnknown);
     }
+    if (!['mp3', 'wav', 'amr'].includes(state.targetFmt)) ensureFFmpeg().catch(() => {});
   }
 
   let rafId = null;
@@ -415,6 +606,11 @@
     if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) throw new Error('WASM_UNAVAILABLE');
     state.ffmpegPromise = (async () => {
       const ffmpeg = new window.FFmpegWASM.FFmpeg();
+      ffmpeg.on('progress', ({ progress }) => {
+        if (typeof state.onFFProgress === 'function' && Number.isFinite(progress)) {
+          state.onFFProgress(Math.max(0, Math.min(99, Math.round(progress * 100))));
+        }
+      });
       const baseESM = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
       const [workerURL, coreURL, wasmURL] = await Promise.all([
         toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js', 'text/javascript'),
@@ -442,6 +638,15 @@
     return out;
   }
 
+  function applyFadeFactor(idx, totalLen, sr, fadeOn) {
+    if (!fadeOn || totalLen <= 0) return 1;
+    const fadeSamples = Math.min(Math.floor(2 * sr), Math.floor(totalLen / 3));
+    if (fadeSamples <= 0) return 1;
+    if (idx < fadeSamples) return idx / fadeSamples;
+    if (idx > totalLen - fadeSamples) return Math.max(0, (totalLen - idx) / fadeSamples);
+    return 1;
+  }
+
   function loadScriptOnce(src) {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) return resolve();
@@ -453,10 +658,10 @@
     });
   }
 
-  async function encodeAmrBlob(buffer, startS, endS, gain) {
+  async function encodeAmrBlob(buffer, startS, endS, gain, fadeOn) {
     await loadScriptOnce('https://cdn.jsdelivr.net/npm/benz-amr-recorder@latest/BenzAMRRecorder.min.js');
     if (!window.BenzAMRRecorder) throw new Error('AMR_ENCODER_UNAVAILABLE');
-    const wavBlob = encodeWavFallback(buffer, startS, endS, gain);
+    const wavBlob = encodeWavFallback(buffer, startS, endS, gain, fadeOn);
     const amr = new window.BenzAMRRecorder();
     await amr.initWithBlob(wavBlob);
     const out = amr.getBlob();
@@ -490,13 +695,17 @@
     return done;
   }
 
-  function encodeMp3Fast(buffer, startS, endS, gain, kbps) {
+  function encodeMp3Fast(buffer, startS, endS, gain, kbps, fadeOn) {
     const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
     const sIdx = Math.floor(startS * sr), eIdx = Math.min(buffer.length, Math.floor(endS * sr));
+    const totalLen = Math.max(1, eIdx - sIdx);
     const sliceCh = (c) => {
       const src = buffer.getChannelData(c).subarray(sIdx, eIdx);
       const scaled = new Float32Array(src.length);
-      for (let i = 0; i < src.length; i++) scaled[i] = Math.max(-1, Math.min(1, src[i] * gain));
+      for (let i = 0; i < src.length; i++) {
+        const f = applyFadeFactor(i, totalLen, sr, fadeOn);
+        scaled[i] = Math.max(-1, Math.min(1, src[i] * gain * f));
+      }
       return floatTo16Bit(scaled);
     };
     const left = sliceCh(0), right = ch > 1 ? sliceCh(1) : left;
@@ -512,7 +721,7 @@
     return new Blob(chunks, { type: 'audio/mp3' });
   }
 
-  function encodeWavFallback(buffer, startS, endS, gain) {
+  function encodeWavFallback(buffer, startS, endS, gain, fadeOn) {
     const sr = buffer.sampleRate, ch = buffer.numberOfChannels;
     const sIdx = Math.floor(startS * sr), eIdx = Math.min(buffer.length, Math.floor(endS * sr));
     const len = Math.max(1, eIdx - sIdx), dataBytes = len * ch * 2;
@@ -526,8 +735,9 @@
     let off = 44;
     const chans = Array.from({ length: ch }, (_, c) => buffer.getChannelData(c));
     for (let i = sIdx; i < eIdx; i++) {
+      const f = applyFadeFactor(i - sIdx, len, sr, fadeOn);
       for (let c = 0; c < ch; c++) {
-        const v = Math.max(-1, Math.min(1, chans[c][i] * gain));
+        const v = Math.max(-1, Math.min(1, chans[c][i] * gain * f));
         view.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7fff, true);
         off += 2;
       }
@@ -535,140 +745,250 @@
     return new Blob([ab], { type: 'audio/wav' });
   }
 
+  async function convertOneFile(file, audioBuf, startS, endS, targetFmt, br, kbps, speed, gain, fadeOn, onPct) {
+    let outBlob = null, finalExt = targetFmt;
+    if (targetFmt === 'amr' && audioBuf) {
+      if (onPct) onPct(60);
+      outBlob = await encodeAmrBlob(audioBuf, startS, endS, gain, fadeOn);
+      if (onPct) onPct(100);
+    } else if (targetFmt === 'wav' && Math.abs(speed - 1.0) <= 0.05 && audioBuf) {
+      if (onPct) onPct(60);
+      outBlob = encodeWavFallback(audioBuf, startS, endS, gain, fadeOn);
+      if (onPct) onPct(100);
+    } else if (targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && audioBuf && window.lamejs) {
+      if (onPct) onPct(60);
+      outBlob = encodeMp3Fast(audioBuf, startS, endS, gain, kbps, fadeOn);
+      if (onPct) onPct(100);
+    } else {
+      try {
+        state.onFFProgress = onPct;
+        const ff = await ensureFFmpeg();
+        const buildCodecArgs = (fmt, useNativeFallback) => {
+          if (fmt === 'mp3') return ['-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', br];
+          if (fmt === 'wav') return ['-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le'];
+          if (fmt === 'ogg') {
+            return useNativeFallback
+              ? ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
+              : ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+          }
+          if (fmt === 'webm') {
+            return useNativeFallback
+              ? ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
+              : ['-f', 'webm', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
+          }
+          if (fmt === 'm4a') return ['-f', 'ipod', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
+          if (fmt === 'aac') return ['-f', 'adts', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
+          if (fmt === 'flac') return ['-ar', '44100', '-ac', '2', '-c:a', 'flac'];
+          if (fmt === 'wma') return ['-f', 'asf', '-ar', '44100', '-ac', '2', '-c:a', 'wmav2', '-b:a', br];
+          if (fmt === 'ac3') return ['-f', 'ac3', '-ar', '48000', '-ac', '2', '-c:a', 'ac3', '-b:a', br];
+          if (fmt === 'aiff') return ['-f', 'aiff', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
+          if (fmt === 'mp2') return ['-f', 'mp2', '-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
+          if (fmt === 'caf') return ['-f', 'caf', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
+          if (fmt === 'alac') return ['-f', 'mp4', '-ar', '44100', '-ac', '2', '-c:a', 'alac'];
+          if (fmt === 'opus') return useNativeFallback
+            ? ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br]
+            : ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
+          return ['-b:a', br];
+        };
+
+        const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeFallback, fadeInsideFF) => {
+          const outName = targetFmt === 'alac' ? 'output.m4a' : ('output.' + targetFmt);
+          await ff.writeFile(inFileName, rawBytes);
+          const args = ['-y', '-i', inFileName];
+          const clipDur = Math.max(0.2, (endS - startS) / speed);
+          if (trimInsideFF) {
+            args.push('-ss', startS.toFixed(2), '-t', (endS - startS).toFixed(2));
+          }
+          args.push('-vn', '-sn', '-dn');
+          const filters = [];
+          if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
+          if (trimInsideFF && Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
+          if (fadeInsideFF && clipDur > 0.6) {
+            const fd = Math.min(2, clipDur / 3);
+            filters.push(`afade=t=in:st=0:d=${fd.toFixed(2)}`);
+            filters.push(`afade=t=out:st=${Math.max(0, clipDur - fd).toFixed(2)}:d=${fd.toFixed(2)}`);
+          }
+          if (filters.length) args.push('-af', filters.join(','));
+          args.push(...buildCodecArgs(targetFmt, useNativeFallback), outName);
+
+          const exitCode = await ff.exec(args);
+          let data = null;
+          if (exitCode === 0) data = await ff.readFile(outName);
+          try { await ff.deleteFile(inFileName); } catch (_) {}
+          try { await ff.deleteFile(outName); } catch (_) {}
+          if (exitCode !== 0 || !data || data.byteLength === 0) {
+            throw new Error('FFMPEG_EXIT_' + exitCode);
+          }
+          return data;
+        };
+
+        let data = null;
+        if (audioBuf) {
+          const cleanWav = encodeWavFallback(audioBuf, startS, endS, gain, fadeOn);
+          const wavBytes = new Uint8Array(await cleanWav.arrayBuffer());
+          try {
+            data = await runFF('clean.wav', wavBytes, false, false, false);
+          } catch (wavErr) {
+            if (targetFmt === 'ogg' || targetFmt === 'webm' || targetFmt === 'opus') {
+              data = await runFF('clean.wav', wavBytes, false, true, false);
+            } else {
+              throw wavErr;
+            }
+          }
+        } else {
+          const inExt = (file.name.split('.').pop() || 'mp3').toLowerCase();
+          const rawBytes = new Uint8Array(await file.arrayBuffer());
+          try {
+            data = await runFF('input.' + inExt, rawBytes, true, false, fadeOn);
+          } catch (firstErr) {
+            if (targetFmt === 'ogg' || targetFmt === 'webm' || targetFmt === 'opus') {
+              data = await runFF('input.' + inExt, rawBytes, true, true, fadeOn);
+            } else {
+              throw firstErr;
+            }
+          }
+        }
+        const mimeType = targetFmt === 'webm' ? 'audio/webm' : ('audio/' + targetFmt);
+        outBlob = new Blob([data.buffer], { type: mimeType });
+        if (onPct) onPct(100);
+      } catch (wasmErr) {
+        const isNormalExitErr = wasmErr && typeof wasmErr.message === 'string' && wasmErr.message.startsWith('FFMPEG_EXIT_');
+        if (!isNormalExitErr) {
+          try { if (state.ffmpeg && typeof state.ffmpeg.terminate === 'function') state.ffmpeg.terminate(); } catch (_) {}
+          state.ffmpeg = null;
+          state.ffmpegPromise = null;
+        }
+        if (targetFmt === 'opus' && audioBuf && window.MediaRecorder) {
+          outBlob = await encodeOpusMediaRecorder(audioBuf, startS, endS, gain, speed);
+          finalExt = 'opus';
+        } else if (targetFmt === 'amr' && audioBuf) {
+          outBlob = await encodeAmrBlob(audioBuf, startS, endS, gain, fadeOn);
+          finalExt = 'amr';
+        } else if (targetFmt === 'mp3' && audioBuf && window.lamejs) {
+          outBlob = encodeMp3Fast(audioBuf, startS, endS, gain, kbps, fadeOn);
+          finalExt = 'mp3';
+        } else if (targetFmt === 'wav' && audioBuf) {
+          outBlob = encodeWavFallback(audioBuf, startS, endS, gain, fadeOn);
+          finalExt = 'wav';
+        } else {
+          throw wasmErr;
+        }
+      } finally {
+        state.onFFProgress = null;
+      }
+    }
+    return { outBlob, finalExt };
+  }
+
   btnConvert.addEventListener('click', async () => {
     if (!state.file) return;
     btnConvert.disabled = true;
     resultCard.classList.remove('visible');
-    setStatus('info', T.converting(state.targetFmt.toUpperCase()));
 
-    const baseName = state.file.name.replace(/\.[^.]+$/, '');
     const speed = parseFloat(optSpeed.value) || 1.0;
     const gain = (parseInt(optGain.value, 10) || 100) / 100;
     const br = optBr.value, kbps = parseInt(br, 10) || 192;
+    const fadeOn = !!(optFade && optFade.checked);
 
-    try {
-      let outBlob = null, finalExt = state.targetFmt;
-      if (state.targetFmt === 'amr' && state.audioBuffer) {
-        outBlob = await encodeAmrBlob(state.audioBuffer, state.startSec, state.endSec, gain);
-      } else if (state.targetFmt === 'wav' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer) {
-        outBlob = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
-      } else if (state.targetFmt === 'mp3' && Math.abs(speed - 1.0) <= 0.05 && state.audioBuffer && window.lamejs) {
-        outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
-      } else {
+    // Unlimited sequential batch mode
+    if (state.files.length > 1) {
+      clearBatchUrls();
+      let okCount = 0;
+      const total = state.files.length;
+      for (let i = 0; i < total; i++) {
+        const f = state.files[i];
+        const row = document.getElementById(`batch-row-${i}`);
+        const stSpan = row ? row.querySelector('.batch-status') : null;
+        if (stSpan) stSpan.textContent = T.batchItemRun;
+        setStatus('info', T.batchProgress(i + 1, total, f.name, 0), 0);
+
+        let dec = await decodeAudioSafe(f);
+        const dur = dec ? dec.duration : 10;
         try {
-          const ff = await ensureFFmpeg();
-          const buildCodecArgs = (fmt, useNativeFallback) => {
-            if (fmt === 'mp3') return ['-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', br];
-            if (fmt === 'wav') return ['-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le'];
-            if (fmt === 'ogg') {
-              return useNativeFallback
-                ? ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
-                : ['-f', 'ogg', '-ar', '44100', '-ac', '2', '-c:a', 'libvorbis', '-b:a', br];
+          const { outBlob, finalExt } = await convertOneFile(
+            f, dec, 0, dur, state.targetFmt, br, kbps, speed, gain, fadeOn,
+            (pct) => {
+              const overall = Math.round(((i + pct / 100) / total) * 100);
+              setStatus('info', T.batchProgress(i + 1, total, f.name, pct), overall);
             }
-            if (fmt === 'webm') {
-              return useNativeFallback
-                ? ['-f', 'webm', '-ar', '44100', '-ac', '2', '-c:a', 'vorbis', '-strict', '-2', '-b:a', br]
-                : ['-f', 'webm', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
-            }
-            if (fmt === 'm4a') return ['-f', 'ipod', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
-            if (fmt === 'aac') return ['-f', 'adts', '-ar', '44100', '-ac', '2', '-c:a', 'aac', '-b:a', br];
-            if (fmt === 'flac') return ['-ar', '44100', '-ac', '2', '-c:a', 'flac'];
-            if (fmt === 'wma') return ['-f', 'asf', '-ar', '44100', '-ac', '2', '-c:a', 'wmav2', '-b:a', br];
-            if (fmt === 'ac3') return ['-f', 'ac3', '-ar', '48000', '-ac', '2', '-c:a', 'ac3', '-b:a', br];
-            if (fmt === 'aiff') return ['-f', 'aiff', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
-            if (fmt === 'mp2') return ['-f', 'mp2', '-ar', '44100', '-ac', '2', '-c:a', 'mp2', '-b:a', br];
-            if (fmt === 'caf') return ['-f', 'caf', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16be'];
-            if (fmt === 'alac') return ['-f', 'mp4', '-ar', '44100', '-ac', '2', '-c:a', 'alac'];
-            if (fmt === 'opus') return useNativeFallback
-              ? ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'opus', '-strict', '-2', '-b:a', br]
-              : ['-f', 'ogg', '-ar', '48000', '-ac', '2', '-c:a', 'libopus', '-b:a', br];
-            return ['-b:a', br];
-          };
-
-          const runFF = async (inFileName, rawBytes, trimInsideFF, useNativeFallback) => {
-            const outName = state.targetFmt === 'alac' ? 'output.m4a' : ('output.' + state.targetFmt);
-            await ff.writeFile(inFileName, rawBytes);
-            const args = ['-y', '-i', inFileName];
-            if (trimInsideFF) {
-              args.push('-ss', state.startSec.toFixed(2), '-t', (state.endSec - state.startSec).toFixed(2));
-            }
-            args.push('-vn', '-sn', '-dn');
-            const filters = [];
-            if (Math.abs(speed - 1.0) > 0.05) filters.push(`atempo=${speed.toFixed(1)}`);
-            if (trimInsideFF && Math.abs(gain - 1.0) > 0.05) filters.push(`volume=${gain.toFixed(2)}`);
-            if (filters.length) args.push('-af', filters.join(','));
-            args.push(...buildCodecArgs(state.targetFmt, useNativeFallback), outName);
-
-            const exitCode = await ff.exec(args);
-            let data = null;
-            if (exitCode === 0) {
-              data = await ff.readFile(outName);
-            }
-            try { await ff.deleteFile(inFileName); } catch (_) {}
-            try { await ff.deleteFile(outName); } catch (_) {}
-            if (exitCode !== 0 || !data || data.byteLength === 0) {
-              throw new Error('FFMPEG_EXIT_' + exitCode);
-            }
-            return data;
-          };
-
-          let data = null;
-          if (state.audioBuffer) {
-            const cleanWav = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
-            const wavBytes = new Uint8Array(await cleanWav.arrayBuffer());
-            try {
-              data = await runFF('clean.wav', wavBytes, false, false);
-            } catch (wavErr) {
-              if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
-                data = await runFF('clean.wav', wavBytes, false, true);
-              } else {
-                throw wavErr;
-              }
-            }
-          } else {
-            const inExt = (state.file.name.split('.').pop() || 'mp3').toLowerCase();
-            const rawBytes = new Uint8Array(await state.file.arrayBuffer());
-            try {
-              data = await runFF('input.' + inExt, rawBytes, true, false);
-            } catch (firstErr) {
-              if (state.targetFmt === 'ogg' || state.targetFmt === 'webm' || state.targetFmt === 'opus') {
-                data = await runFF('input.' + inExt, rawBytes, true, true);
-              } else {
-                throw firstErr;
-              }
-            }
+          );
+          dec = null; // free RAM immediately for next file
+          const url = URL.createObjectURL(outBlob);
+          const dlExt = finalExt === 'alac' ? 'm4a' : finalExt;
+          const outName = `${f.name.replace(/\.[^.]+$/, '')}.${dlExt}`;
+          state.batchResults.push({ url, name: outName });
+          okCount++;
+          if (row) {
+            if (stSpan) stSpan.textContent = `${T.batchItemDone} (${(outBlob.size / 1024).toFixed(0)} KB)`;
+            const oldA = row.querySelector('.batch-dl');
+            if (oldA) oldA.remove();
+            const a = document.createElement('a');
+            a.className = 'batch-dl';
+            a.href = url;
+            a.download = outName;
+            a.textContent = T.dlOne;
+            row.appendChild(a);
           }
-          const mimeType = state.targetFmt === 'webm' ? 'audio/webm' : ('audio/' + state.targetFmt);
-          outBlob = new Blob([data.buffer], { type: mimeType });
-        } catch (wasmErr) {
-          const isNormalExitErr = wasmErr && typeof wasmErr.message === 'string' && wasmErr.message.startsWith('FFMPEG_EXIT_');
-          if (!isNormalExitErr) {
-            try { if (state.ffmpeg && typeof state.ffmpeg.terminate === 'function') state.ffmpeg.terminate(); } catch (_) {}
-            state.ffmpeg = null;
-          }
-          if (state.targetFmt === 'opus' && state.audioBuffer && window.MediaRecorder) {
-            outBlob = await encodeOpusMediaRecorder(state.audioBuffer, state.startSec, state.endSec, gain, speed);
-            finalExt = 'opus';
-          } else if (state.targetFmt === 'amr' && state.audioBuffer) {
-            outBlob = await encodeAmrBlob(state.audioBuffer, state.startSec, state.endSec, gain);
-            finalExt = 'amr';
-          } else if (state.targetFmt === 'mp3' && state.audioBuffer && window.lamejs) {
-            outBlob = encodeMp3Fast(state.audioBuffer, state.startSec, state.endSec, gain, kbps);
-            finalExt = 'mp3';
-          } else if (state.targetFmt === 'wav' && state.audioBuffer) {
-            outBlob = encodeWavFallback(state.audioBuffer, state.startSec, state.endSec, gain);
-            finalExt = 'wav';
-          } else {
-            throw wasmErr;
-          }
+        } catch (err) {
+          dec = null;
+          if (stSpan) stSpan.textContent = T.batchItemErr;
         }
       }
 
+      if (okCount > 0) {
+        if (outNameInput) outNameInput.parentElement.style.display = 'none';
+        outPlayer.style.display = 'none';
+        outInfo.textContent = T.batchDone(okCount, total);
+        btnDownload.href = '#';
+        btnDownload.removeAttribute('download');
+        btnDownload.textContent = T.dlAll;
+        btnDownload.onclick = (e) => {
+          e.preventDefault();
+          state.batchResults.forEach((item, idx) => {
+            setTimeout(() => {
+              const a = document.createElement('a');
+              a.href = item.url;
+              a.download = item.name;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }, idx * 250);
+          });
+        };
+        resultCard.classList.add('visible');
+        setStatus('success', T.batchDone(okCount, total));
+      } else {
+        setStatus('error', T.err(state.targetFmt.toUpperCase()));
+      }
+      btnConvert.disabled = false;
+      return;
+    }
+
+    // Single-file mode
+    const baseName = state.file.name.replace(/\.[^.]+$/, '');
+    setStatus('info', T.converting(state.targetFmt.toUpperCase()), 5);
+    try {
+      const { outBlob, finalExt } = await convertOneFile(
+        state.file, state.audioBuffer, state.startSec, state.endSec,
+        state.targetFmt, br, kbps, speed, gain, fadeOn,
+        (pct) => setStatus('info', `${T.converting(state.targetFmt.toUpperCase())} (${pct}%)`, pct)
+      );
       if (state.outUrl) URL.revokeObjectURL(state.outUrl);
       state.outUrl = URL.createObjectURL(outBlob);
       const dlExt = finalExt === 'alac' ? 'm4a' : finalExt;
-      const dlName = `${baseName}_cut.${dlExt}`;
-      btnDownload.href = state.outUrl; btnDownload.download = dlName;
+      const dlBase = `${baseName}_cut`;
+      const dlName = `${dlBase}.${dlExt}`;
+
+      if (outNameInput) {
+        outNameInput.parentElement.style.display = 'flex';
+        outNameInput.value = dlBase;
+        outExtLabel.textContent = '.' + dlExt;
+      }
+      btnDownload.onclick = null;
+      btnDownload.href = state.outUrl;
+      btnDownload.download = dlName;
+      btnDownload.textContent = btnDownload.dataset.origText || btnDownload.textContent;
+      if (!btnDownload.dataset.origText) btnDownload.dataset.origText = btnDownload.textContent;
       outInfo.textContent = `${dlName} • ${(outBlob.size / 1024).toFixed(1)} KB`;
       if (['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'webm'].includes(finalExt)) {
         outPlayer.style.display = 'block'; outPlayer.src = state.outUrl;
@@ -690,7 +1010,7 @@
     const fmt = b.dataset.fmt;
     syncFormatUI(fmt);
 
-    if (state.file) {
+    if (state.file && state.files.length <= 1) {
       const targetPage = resolveTargetPage(state.file, fmt);
       const currentPage = getCurrentPageName();
       if (targetPage && targetPage !== currentPage) {
@@ -704,7 +1024,7 @@
   // Preserve uploaded file when clicking any footer tool link
   document.querySelectorAll('.tools-footer-grid a').forEach((link) => {
     link.addEventListener('click', async (e) => {
-      if (!state.file) return;
+      if (!state.file || state.files.length > 1) return;
       const href = link.getAttribute('href');
       if (!href || href === getCurrentPageName()) return;
       e.preventDefault();
@@ -720,13 +1040,22 @@
   dropzone.addEventListener('click', () => fileInput.click());
   dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
   dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-  dropzone.addEventListener('drop', (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); if (e.dataTransfer && e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]); });
-  fileInput.addEventListener('change', (e) => { if (e.target.files[0]) loadMedia(e.target.files[0]); });
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) loadMediaList(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files.length) loadMediaList(e.target.files);
+  });
   btnClear.addEventListener('click', async () => {
     audioEl.pause(); videoEl.pause();
-    state.file = null; fileInput.value = '';
+    clearBatchUrls();
+    state.file = null; state.files = []; state.audioBuffer = null; fileInput.value = '';
+    batchListEl.innerHTML = '';
     playerCard.classList.remove('visible'); resultCard.classList.remove('visible');
     btnConvert.disabled = true; statusBox.className = 'status-box';
+    progressWrap.style.display = 'none';
     await clearSharedState();
   });
 
@@ -747,6 +1076,6 @@
       syncFormatUI(rec.targetFmt);
     }
     const restoredFile = new File([rec.blob], rec.name || 'audio.mp3', { type: rec.type || 'audio/mpeg' });
-    loadMedia(restoredFile, rec);
+    loadMediaList([restoredFile], rec);
   })();
 })();
