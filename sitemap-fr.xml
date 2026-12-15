@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-mp3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-wav</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-m4a</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-aac</loc><priority>0.8</priority></url>
@@ -16,7 +15,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-amr</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp3-to-alac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-mp3</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-wav</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-m4a</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-aac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-ogg</loc><priority>0.8</priority></url>
@@ -32,7 +30,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wav-to-alac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-mp3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-wav</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-m4a</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-aac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-ogg</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/m4a-to-flac</loc><priority>0.8</priority></url>
@@ -48,7 +45,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-mp3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-wav</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-m4a</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-aac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-ogg</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-flac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aac-to-webm</loc><priority>0.8</priority></url>
@@ -64,7 +60,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-wav</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-m4a</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-aac</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-ogg</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-flac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-webm</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ogg-to-wma</loc><priority>0.8</priority></url>
@@ -80,7 +75,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-m4a</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-aac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-ogg</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-flac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-webm</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-wma</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/flac-to-ac3</loc><priority>0.8</priority></url>
@@ -96,7 +90,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-aac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-ogg</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-flac</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-webm</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-wma</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-ac3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/webm-to-aiff</loc><priority>0.8</priority></url>
@@ -112,7 +105,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-ogg</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-flac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-webm</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-wma</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-ac3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-aiff</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/wma-to-mp2</loc><priority>0.8</priority></url>
@@ -128,7 +120,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-flac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-webm</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-wma</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-ac3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-aiff</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-mp2</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/ac3-to-caf</loc><priority>0.8</priority></url>
@@ -144,7 +135,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-webm</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-wma</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-ac3</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-aiff</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-mp2</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-caf</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/aiff-to-opus</loc><priority>0.8</priority></url>
@@ -160,7 +150,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-wma</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-ac3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-aiff</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-mp2</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-caf</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-opus</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp2-to-amr</loc><priority>0.8</priority></url>
@@ -176,7 +165,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-ac3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-aiff</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-mp2</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-caf</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-opus</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-amr</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/caf-to-alac</loc><priority>0.8</priority></url>
@@ -192,7 +180,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-aiff</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-mp2</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-caf</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-opus</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-amr</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/opus-to-alac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-mp3</loc><priority>0.8</priority></url>
@@ -208,7 +195,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-mp2</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-caf</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-opus</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-amr</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/amr-to-alac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-mp3</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-wav</loc><priority>0.8</priority></url>
@@ -224,7 +210,6 @@
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-caf</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-opus</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-amr</loc><priority>0.8</priority></url>
-  <url><loc>https://audiopro.monaoat-12.workers.dev/fr/alac-to-alac</loc><priority>0.8</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/</loc><priority>1.0</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/mp4-to-mp3</loc><priority>0.9</priority></url>
   <url><loc>https://audiopro.monaoat-12.workers.dev/fr/video-to-audio</loc><priority>0.9</priority></url>

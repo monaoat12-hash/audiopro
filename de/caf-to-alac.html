@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAF in ALAC kostenlos online umwandeln</title>
-  <meta name="description" content="Wandeln Sie CAF (Core Audio Format) kostenlos im Browser in ALAC (Apple Lossless Audio Codec) um." />
+  <title>CAF-Dateien sicher und ohne Upload in ALAC konvertieren</title>
+  <meta name="description" content="Ausführliche Anleitung und kostenloses Browser-Tool für CAF (Core Audio Format) zu ALAC (Apple Lossless Audio Codec) – ideal für Apple Music Lossless-Bibliotheken und iOS." />
   <meta name="google-site-verification" content="WqLpoE3R0K6ddaVyvh2HyWNqWtOl2S7bfE0XUZQJ6JI" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Audio-Konverter Pro" />
-  <meta property="og:title" content="CAF in ALAC kostenlos online umwandeln" />
-  <meta property="og:description" content="Wandeln Sie CAF (Core Audio Format) kostenlos im Browser in ALAC (Apple Lossless Audio Codec) um." />
+  <meta property="og:title" content="CAF-Dateien sicher und ohne Upload in ALAC konvertieren" />
+  <meta property="og:description" content="Ausführliche Anleitung und kostenloses Browser-Tool für CAF (Core Audio Format) zu ALAC (Apple Lossless Audio Codec) – ideal für Apple Music Lossless-Bibliotheken und iOS." />
   <meta property="og:url" content="https://audiopro.monaoat-12.workers.dev/de/caf-to-alac" />
   <meta property="og:locale" content="de_DE" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="CAF in ALAC kostenlos online umwandeln" />
-  <meta name="twitter:description" content="Wandeln Sie CAF (Core Audio Format) kostenlos im Browser in ALAC (Apple Lossless Audio Codec) um." />
+  <meta name="twitter:title" content="CAF-Dateien sicher und ohne Upload in ALAC konvertieren" />
+  <meta name="twitter:description" content="Ausführliche Anleitung und kostenloses Browser-Tool für CAF (Core Audio Format) zu ALAC (Apple Lossless Audio Codec) – ideal für Apple Music Lossless-Bibliotheken und iOS." />
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" sizes="192x192" href="/favicon.png" />
@@ -27,7 +27,7 @@
   <link rel="alternate" hreflang="x-default" href="https://audiopro.monaoat-12.workers.dev/en/caf-to-alac" />
   
   <link rel="stylesheet" href="/style.css" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://audiopro.monaoat-12.workers.dev/de/"}, {"@type": "ListItem", "position": 2, "name": "CAF in ALAC kostenlos online umwandeln", "item": "https://audiopro.monaoat-12.workers.dev/de/caf-to-alac"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "CAF vs ALAC: Size & Quality?", "acceptedAnswer": {"@type": "Answer", "text": "CAF uses ~10.1 MB per minute (1,411+ kbps), while ALAC uses ~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results."}}, {"@type": "Question", "name": "Where does ALAC play best?", "acceptedAnswer": {"@type": "Answer", "text": "ALAC works natively on Apple Music, iPhone, iPad, macOS und VLC, solving cases where CAF wird auf Windows und Android kaum unterstützt."}}, {"@type": "Question", "name": "Can I trim CAF before saving as ALAC?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x)."}}, {"@type": "Question", "name": "Are my CAF files uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. All encoding runs 100% locally in your browser using WebAssembly."}}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Startseite", "item": "https://audiopro.monaoat-12.workers.dev/de/"}, {"@type": "ListItem", "position": 2, "name": "CAF in ALAC online umwandeln", "item": "https://audiopro.monaoat-12.workers.dev/de/caf-to-alac"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Warum CAF in ALAC umwandeln?", "acceptedAnswer": {"@type": "Answer", "text": "ALAC eignet sich optimal für Apple Music Lossless-Bibliotheken und iOS und bietet: Verlustfreier Studio-Klang nativ im Apple-Ökosystem."}}, {"@type": "Question", "name": "Worin unterscheiden sich CAF und ALAC?", "acceptedAnswer": {"@type": "Answer", "text": "CAF (Apple Core Audio-Container, 1,411 kbps (PCM)) unterscheidet sich von ALAC (Verlustfreies Apple-Format, 700–1,000 kbps)."}}, {"@type": "Question", "name": "Wie ändert sich die Dateigröße?", "acceptedAnswer": {"@type": "Answer", "text": "CAF liegt bei ca. ~10.0 MB/Min., ALAC bei ca. ~5.2 MB/Min."}}, {"@type": "Question", "name": "Welche Bitrate ist optimal?", "acceptedAnswer": {"@type": "Answer", "text": "Empfohlen ist Lossless (M4A Container) für ausgewogene Qualität."}}, {"@type": "Question", "name": "Kann ich mehrere CAF-Dateien gleichzeitig umwandeln?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, die Stapelverarbeitung konvertiert beliebig viele Dateien sicher nacheinander."}}, {"@type": "Question", "name": "Werden Dateien hochgeladen?", "acceptedAnswer": {"@type": "Answer", "text": "Nein, die Verarbeitung läuft zu 100 % lokal im Browser."}}]}]}</script>
   <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js" defer></script>
 </head>
@@ -46,7 +46,7 @@
 
   <main class="container">
     <header class="header">
-      <h1>CAF in ALAC kostenlos online umwandeln</h1>
+      <h1>CAF in ALAC online umwandeln</h1>
       <p>Core Audio Format → Apple Lossless Audio Codec • 44.1–192 kHz • 700–1,000 kbps</p>
     </header>
 
@@ -128,13 +128,24 @@
   <!-- AdSense Bottom Slot -->
 
   <section class="content-section">
-    <h2>Technischer Vergleich: CAF → ALAC</h2><p>Das Umwandeln von CAF (Core Audio Format, Apple Inc. 2005) in ALAC (Apple Lossless Audio Codec) lohnt sich, da CAF wird auf Windows und Android kaum unterstützt, während ALAC verlustfreie Apple-Komprimierung in .m4a bietet.</p><p>Ihre CAF-Datei (~10.1 MB/Min.) wird lokal in ALAC (~5.5 MB/Min.) für Apple Music, iPhone, iPad, macOS und VLC umgewandelt – inklusive Schnitt und Lautstärkeregelung.</p><table class="seo-table"><tr><th>Spezifikation</th><th>CAF</th><th>ALAC</th></tr>
-        <tr><td>Format</td><td>Core Audio Format</td><td>Apple Lossless Audio Codec</td></tr>
-        <tr><td>Developer</td><td>Apple Inc. (2005)</td><td>Apple Inc. (2004)</td></tr>
-        <tr><td>Bitrate / Rate</td><td>1,411+ kbps (44.1–96 kHz)</td><td>700–1,000 kbps (44.1–192 kHz)</td></tr>
-        <tr><td>Size / 1 min</td><td>~10.1 MB</td><td>~5.5 MB</td></tr>
-        <tr><td>Compatibility</td><td>GarageBand, Logic Pro, iOS und macOS</td><td>Apple Music, iPhone, iPad, macOS und VLC</td></tr></table><h3>Häufige Fragen</h3><div class="faq-list"><div class="faq-item"><h3>CAF vs ALAC: Size & Quality?</h3><p>CAF uses ~10.1 MB per minute (1,411+ kbps), while ALAC uses ~5.5 MB (700–1,000 kbps). Choose 192–320 kbps for crisp results.</p></div><div class="faq-item"><h3>Where does ALAC play best?</h3><p>ALAC works natively on Apple Music, iPhone, iPad, macOS und VLC, solving cases where CAF wird auf Windows und Android kaum unterstützt.</p></div><div class="faq-item"><h3>Can I trim CAF before saving as ALAC?</h3><p>Yes, drag the waveform handles to cut the exact clip and adjust volume (50%–200%) or speed (0.5x–2.0x).</p></div><div class="faq-item"><h3>Are my CAF files uploaded to a server?</h3><p>No. All encoding runs 100% locally in your browser using WebAssembly.</p></div></div>
-    <p style="margin-top:12px;"><strong>Datenschutz:</strong> Alle Dateien werden zu 100 % lokal in Ihrem Browser verarbeitet und niemals hochgeladen.</p>
+    <h2>Ausführliche Anleitung: CAF in ALAC online umwandeln</h2><div class="seo-cards-grid">
+  <div class="seo-card"><h3>Quellformat: CAF</h3><p>Von Apple mit 64-Bit-Offsets entwickelt, um stundenlange Aufnahmen ohne 4-GB-Limit zu speichern.</p><ul><li>Hebt die 4-GB-Grenze von WAV auf</li><li>Außerhalb von Apple kaum unterstützt</li></ul></div>
+  <div class="seo-card"><h3>Zielformat: ALAC</h3><p>Apples Gegenstück zu FLAC: komprimiert PCM im M4A-Container um ca. 45 % ohne Qualitätsverlust.</p><ul><li>Verlustfreier Studio-Klang nativ im Apple-Ökosystem</li><li>iPhone, iPad, Mac und Apple Music</li></ul></div>
+</div><p>Die Umwandlung von <strong>CAF</strong> (Core Audio Format) in <strong>ALAC</strong> (Apple Lossless Audio Codec) überführt Ihre Audiodateien von iOS/macOS-Apps, GarageBand und lange Aufnahmen in Apple Music Lossless-Bibliotheken und iOS – komplett lokal im Browser mit Zuschnitt, Tempo, Lautstärke und Fade In/Out.</p><div class="seo-specs-row">
+  <div class="seo-spec-box"><strong>CAF</strong><span>~10.0 MB / min</span></div>
+  <div class="seo-spec-box"><strong>ALAC</strong><span>~5.2 MB / min</span></div>
+  <div class="seo-spec-box"><strong>Bitrate</strong><span>Lossless (M4A Container)</span></div>
+</div><p>Eine Minute CAF benötigt ca. ~10.0 MB, ALAC etwa ~5.2 MB. Empfohlen wird <strong>Lossless (M4A Container)</strong>. Sie können auch mehrere CAF-Dateien nacheinander im Stapel konvertieren.</p><div class='seo-callout'><strong>Technischer Hintergrund:</strong> CAF nutzt Apple Core Audio-Container (1,411 kbps (PCM)), während ALAC Verlustfreies Apple-Format (700–1,000 kbps) einsetzt. Apples Gegenstück zu FLAC: komprimiert PCM im M4A-Container um ca. 45 % ohne Qualitätsverlust.</div><table class="seo-table">
+<tr><th>Merkmal</th><th>Quelle (CAF)</th><th>Ziel (ALAC)</th></tr>
+<tr><td>Vollständiger Name</td><td>Core Audio Format</td><td>Apple Lossless Audio Codec</td></tr>
+<tr><td>Entwickler</td><td>Apple (2005)</td><td>Apple (2004)</td></tr>
+<tr><td>Komprimierung</td><td>Apple Core Audio-Container</td><td>Verlustfreies Apple-Format</td></tr>
+<tr><td>Bitrate / Abtastrate</td><td>1,411 kbps (PCM) (44.1 / 48 kHz)</td><td>700–1,000 kbps (44.1–192 kHz)</td></tr>
+<tr><td>Größe / Min.</td><td>~10.0 MB</td><td>~5.2 MB</td></tr>
+<tr><td>Einsatzzweck</td><td>iOS/macOS-Apps, GarageBand und lange Aufnahmen</td><td>Apple Music Lossless-Bibliotheken und iOS</td></tr>
+<tr><td>Kompatibilität</td><td>macOS, iOS, Logic Pro und GarageBand</td><td>iPhone, iPad, Mac und Apple Music</td></tr>
+</table><h3>So konvertieren Sie CAF in ALAC</h3><ol class='seo-steps'><li>Wählen Sie eine oder mehrere <strong>CAF</strong>-Dateien aus.</li><li>Schneiden Sie Start/Ende zu und passen Sie Lautstärke, Tempo oder Fade In/Out an.</li><li>Wählen Sie <strong>Lossless (M4A Container)</strong>, starten Sie die Konvertierung und laden Sie die fertige <strong>ALAC</strong>-Datei herunter.</li></ol><h3>Häufige Fragen zu CAF in ALAC</h3><div class="faq-list"><div class="faq-item"><h3>Warum CAF in ALAC umwandeln?</h3><p>ALAC eignet sich optimal für Apple Music Lossless-Bibliotheken und iOS und bietet: Verlustfreier Studio-Klang nativ im Apple-Ökosystem.</p></div><div class="faq-item"><h3>Worin unterscheiden sich CAF und ALAC?</h3><p>CAF (Apple Core Audio-Container, 1,411 kbps (PCM)) unterscheidet sich von ALAC (Verlustfreies Apple-Format, 700–1,000 kbps).</p></div><div class="faq-item"><h3>Wie ändert sich die Dateigröße?</h3><p>CAF liegt bei ca. ~10.0 MB/Min., ALAC bei ca. ~5.2 MB/Min.</p></div><div class="faq-item"><h3>Welche Bitrate ist optimal?</h3><p>Empfohlen ist Lossless (M4A Container) für ausgewogene Qualität.</p></div><div class="faq-item"><h3>Kann ich mehrere CAF-Dateien gleichzeitig umwandeln?</h3><p>Ja, die Stapelverarbeitung konvertiert beliebig viele Dateien sicher nacheinander.</p></div><div class="faq-item"><h3>Werden Dateien hochgeladen?</h3><p>Nein, die Verarbeitung läuft zu 100 % lokal im Browser.</p></div></div>
+    <p style="margin-top:12px;"><strong>Datenschutz:</strong> Alle Konvertierungen erfolgen lokal auf Ihrem Gerät ohne Server-Upload.</p>
   </section>
 
   <section class="content-section">
